@@ -1,0 +1,456 @@
+[
+  {
+    "stem": "A developer is writing an AWS CloudFormation template and needs to reference the ID of an existing VPC that is defined in another stack. The other stack exports the VPC ID as 'SharedVpcId'. Which intrinsic function should the developer use?",
+    "options": [
+      "Fn::ImportValue: SharedVpcId",
+      "Fn::GetAtt: SharedVpcId",
+      "Fn::Ref: SharedVpcId",
+      "Fn::Sub: SharedVpcId"
+    ],
+    "correctAnswers": [0],
+    "domain": 3,
+    "task": "3.1",
+    "type": "single",
+    "explanation": "Fn::ImportValue is used to import values that have been exported by other CloudFormation stacks using the Export field in the Output section. Fn::GetAtt retrieves attributes from resources within the same template. Fn::Ref returns the value of a parameter or resource in the same template. Fn::Sub substitutes variables in a string.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is configuring AWS CodeDeploy to deploy a new version of an application to an Amazon EC2 fleet. The team wants to deploy to a small percentage of instances first, monitor for errors, and then deploy to the remaining instances. Which deployment configuration best meets this requirement?",
+    "options": [
+      "CodeDeployDefault.AllAtOnce",
+      "CodeDeployDefault.HalfAtATime",
+      "CodeDeployDefault.OneAtATime",
+      "A custom canary deployment configuration"
+    ],
+    "correctAnswers": [3],
+    "domain": 3,
+    "task": "3.3",
+    "type": "single",
+    "explanation": "A canary deployment configuration deploys to a small percentage of instances first (the canary), allows time for monitoring, and then deploys to the remaining instances. AllAtOnce deploys to all instances simultaneously. HalfAtATime deploys to half the fleet at once. OneAtATime deploys one instance at a time but does not provide a dedicated monitoring pause between batches.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is using AWS SAM to define a serverless application. The application includes an API Gateway endpoint that triggers a Lambda function. Which section of the SAM template is used to define the API event source for the Lambda function?",
+    "options": [
+      "The Resources section under the function's Events property with Type: Api",
+      "The Outputs section with an API Gateway resource reference",
+      "The Parameters section with an ApiGateway type parameter",
+      "The Mappings section with an endpoint configuration map"
+    ],
+    "correctAnswers": [0],
+    "domain": 3,
+    "task": "3.1",
+    "type": "single",
+    "explanation": "In an AWS SAM template, API Gateway event sources are defined under the Events property of an AWS::Serverless::Function resource. The event type is set to Api, and properties such as Path and Method are specified. SAM automatically creates the necessary API Gateway resources from this declaration.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A development team uses AWS CodePipeline with a source stage connected to AWS CodeCommit. The pipeline includes a build stage using AWS CodeBuild and a deploy stage using AWS CodeDeploy. A developer needs to run unit tests during the build stage. Where should the test commands be specified?",
+    "options": [
+      "In the appspec.yml file under the AfterInstall hook",
+      "In the buildspec.yml file under the build or post_build phase",
+      "In the CodePipeline stage configuration as a test action",
+      "In the CodeDeploy deployment group configuration"
+    ],
+    "correctAnswers": [1],
+    "domain": 3,
+    "task": "3.2",
+    "type": "single",
+    "explanation": "AWS CodeBuild uses a buildspec.yml file to define build commands. Unit tests should be run during the build or post_build phase of the buildspec.yml. The appspec.yml is used by CodeDeploy for deployment lifecycle hooks, not build-time testing. While CodePipeline can have a separate test stage, the question asks about running tests during the build stage.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is deploying an application using AWS Elastic Beanstalk and wants to ensure zero downtime during deployments. The application runs on a fleet of EC2 instances behind an Application Load Balancer. Which deployment policy should the developer choose?",
+    "options": [
+      "All at once",
+      "Immutable",
+      "Rolling",
+      "Rolling with additional batch"
+    ],
+    "correctAnswers": [1],
+    "domain": 3,
+    "task": "3.3",
+    "type": "single",
+    "explanation": "Immutable deployments launch a full set of new instances in a new Auto Scaling group, deploy the new version, and then swap instances into the existing Auto Scaling group, ensuring zero downtime and easy rollback. All at once causes downtime. Rolling temporarily reduces capacity. Rolling with additional batch maintains capacity but the old and new versions coexist during deployment, which may cause inconsistencies. Immutable provides the strongest zero-downtime guarantee.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer needs to deploy a Lambda function using traffic shifting to gradually route traffic from the old version to the new version. The developer is using AWS SAM. Which SAM property and deployment type should be used? (Choose 2)",
+    "options": [
+      "Set DeploymentPreference Type to Linear10PercentEvery10Minutes on the function resource",
+      "Set DeploymentPreference Type to AllAtOnce on the function resource",
+      "Enable AutoPublishAlias in the function resource properties",
+      "Create a custom CloudFormation resource to manage Lambda versions",
+      "Configure a CodePipeline stage to manage traffic shifting manually"
+    ],
+    "correctAnswers": [0, 2],
+    "domain": 3,
+    "task": "3.3",
+    "type": "multiple",
+    "explanation": "To enable traffic shifting with SAM, two things are required: AutoPublishAlias must be set (which automatically creates versions and an alias), and a DeploymentPreference with a gradual traffic-shifting type like Linear10PercentEvery10Minutes must be configured. AllAtOnce shifts all traffic immediately without gradual shifting. Custom resources and manual CodePipeline stages are unnecessary when SAM natively supports this.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is creating a CloudFormation template that provisions an S3 bucket and needs to enable versioning only when a parameter 'EnableVersioning' is set to 'true'. Which CloudFormation features should the developer use?",
+    "options": [
+      "Use the Fn::If intrinsic function with a Condition defined in the Conditions section",
+      "Use the Fn::Select function to choose between versioning configurations",
+      "Use the Fn::Transform function to conditionally apply versioning",
+      "Use nested stacks to separate versioned and non-versioned bucket configurations"
+    ],
+    "correctAnswers": [0],
+    "domain": 3,
+    "task": "3.1",
+    "type": "single",
+    "explanation": "CloudFormation Conditions combined with the Fn::If intrinsic function allow developers to conditionally set resource properties based on parameter values. A condition is defined in the Conditions section using Fn::Equals against the parameter value, and Fn::If references that condition to set the versioning configuration. The other options are overly complex or incorrect for this use case.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is troubleshooting a failed AWS CodeDeploy deployment to Amazon EC2 instances. The deployment fails during the AfterInstall lifecycle event. Where should the developer look first to identify the issue?",
+    "options": [
+      "The CodeDeploy console deployment logs and the CodeDeploy agent log on the EC2 instance",
+      "The CloudFormation stack events for the deployment",
+      "The EC2 instance system log in the AWS console",
+      "The CodePipeline execution history"
+    ],
+    "correctAnswers": [0],
+    "domain": 3,
+    "task": "3.2",
+    "type": "single",
+    "explanation": "When a CodeDeploy deployment fails during a lifecycle event such as AfterInstall, the developer should check the CodeDeploy console for deployment error details and examine the CodeDeploy agent log on the target EC2 instance (located at /var/log/aws/codedeploy-agent/codedeploy-agent.log). The agent log contains detailed information about script execution failures. CloudFormation events and CodePipeline history provide higher-level information but not the specific hook script errors.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is using AWS CDK (Cloud Development Kit) to define infrastructure. The developer creates a new construct that provisions a DynamoDB table with an attached Lambda function. Which level of CDK construct is this developer creating?",
+    "options": [
+      "L1 construct (CFN Resource)",
+      "L2 construct (curated)",
+      "L3 construct (pattern)",
+      "L4 construct (application)"
+    ],
+    "correctAnswers": [2],
+    "domain": 3,
+    "task": "3.1",
+    "type": "single",
+    "explanation": "L3 constructs, also called patterns, combine multiple AWS resources into a common architectural pattern. A construct that bundles a DynamoDB table with a Lambda function represents a pattern. L1 constructs are direct CloudFormation resource representations. L2 constructs represent single AWS resources with sensible defaults and convenience methods. There is no L4 construct level in CDK.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer has a buildspec.yml file for AWS CodeBuild. The build produces a JAR file that needs to be uploaded as an artifact. Which section of the buildspec.yml should specify the output artifact?",
+    "options": [
+      "The artifacts section with a files mapping",
+      "The env section with an exported-variables list",
+      "The post_build phase with an upload command",
+      "The cache section with a paths mapping"
+    ],
+    "correctAnswers": [0],
+    "domain": 3,
+    "task": "3.1",
+    "type": "single",
+    "explanation": "The artifacts section of buildspec.yml specifies the files to be uploaded as build output artifacts. The files mapping within the artifacts section defines which files or directories are included. The env section is for environment variables. The post_build phase is for commands after the build, not artifact specification. The cache section is for caching dependencies between builds.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A company uses AWS CodeDeploy to deploy a containerized application to Amazon ECS. The team wants to deploy a new task definition version and shift 10% of traffic to the new version, wait 15 minutes, then shift the remaining 90%. Which deployment configuration should be used in the appspec.yml?",
+    "options": [
+      "CodeDeployDefault.ECSAllAtOnce",
+      "CodeDeployDefault.ECSLinear10PercentEvery1Minutes",
+      "CodeDeployDefault.ECSCanary10Percent15Minutes",
+      "CodeDeployDefault.ECSCanary10Percent5Minutes"
+    ],
+    "correctAnswers": [2],
+    "domain": 3,
+    "task": "3.3",
+    "type": "single",
+    "explanation": "CodeDeployDefault.ECSCanary10Percent15Minutes shifts 10% of traffic to the new task definition, waits 15 minutes for monitoring, and then shifts the remaining 90%. This matches the exact requirement. ECSAllAtOnce shifts all traffic immediately. ECSLinear10PercentEvery1Minutes gradually shifts in 10% increments every minute. ECSCanary10Percent5Minutes shifts 10% but only waits 5 minutes, not 15.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is defining a CloudFormation custom resource backed by an AWS Lambda function. The Lambda function must signal CloudFormation whether the resource creation succeeded or failed. How does the Lambda function communicate the result back to CloudFormation?",
+    "options": [
+      "By sending an HTTP PUT request to the pre-signed S3 URL provided in the event",
+      "By returning a success or failure status in the Lambda function response",
+      "By writing the result to an SQS queue that CloudFormation polls",
+      "By publishing a message to an SNS topic subscribed by CloudFormation"
+    ],
+    "correctAnswers": [0],
+    "domain": 3,
+    "task": "3.1",
+    "type": "single",
+    "explanation": "CloudFormation custom resources backed by Lambda receive a pre-signed S3 URL (ResponseURL) in the event payload. The Lambda function must send an HTTP PUT request to this URL with a JSON body containing the status (SUCCESS or FAILED) and any output data. Simply returning from the Lambda handler does not signal CloudFormation. SQS and SNS are not used for this purpose.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer needs to configure an Elastic Beanstalk environment to install additional packages and modify configuration files on EC2 instances during deployment. Which approach should the developer use?",
+    "options": [
+      "Create YAML or JSON configuration files in a .ebextensions directory at the root of the application source bundle",
+      "Modify the Elastic Beanstalk service role to include package installation permissions",
+      "Add a Dockerfile to the application source bundle with the required packages",
+      "Use the Elastic Beanstalk console to manually configure each instance"
+    ],
+    "correctAnswers": [0],
+    "domain": 3,
+    "task": "3.1",
+    "type": "single",
+    "explanation": "The .ebextensions directory contains configuration files (with .config extension in YAML or JSON format) that customize the Elastic Beanstalk environment. These files can install packages, create files, run commands, and configure services on the EC2 instances during deployment. Modifying the service role handles permissions, not package installation. Dockerfiles are only for Docker-based platforms. Manual console configuration does not persist across deployments.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is using AWS SAM CLI to test a Lambda function locally before deploying. The function processes events from an SQS queue. Which SAM CLI command should the developer use to invoke the function locally with a sample SQS event?",
+    "options": [
+      "sam local invoke --event sqs-event.json MyFunction",
+      "sam deploy --guided --event sqs-event.json",
+      "sam build --use-container --event sqs-event.json",
+      "sam local start-api --event sqs-event.json"
+    ],
+    "correctAnswers": [0],
+    "domain": 3,
+    "task": "3.2",
+    "type": "single",
+    "explanation": "The 'sam local invoke' command runs a Lambda function locally in a Docker container, and the --event flag specifies a JSON file containing the event payload. 'sam deploy' is for deploying to AWS, not local testing. 'sam build' compiles the application but does not invoke it. 'sam local start-api' starts a local API Gateway endpoint, which is not appropriate for SQS-triggered functions.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is setting up a CI/CD pipeline using AWS CodePipeline. The pipeline source is a GitHub repository. After a code change is pushed, the developer notices the pipeline does not start automatically. What is the MOST likely cause? (Choose 2)",
+    "options": [
+      "The webhook for the GitHub repository was not created or is misconfigured",
+      "The CodePipeline service role does not have permission to access CodeBuild",
+      "The GitHub connection (via AWS CodeStar Connections) is in a PENDING status and has not been confirmed",
+      "The buildspec.yml file has a syntax error",
+      "The CodePipeline artifact store S3 bucket does not exist"
+    ],
+    "correctAnswers": [0, 2],
+    "domain": 3,
+    "task": "3.3",
+    "type": "multiple",
+    "explanation": "If a CodePipeline does not trigger automatically on a GitHub push, the most likely causes are: (1) the webhook was not created or is misconfigured, preventing GitHub from notifying CodePipeline of changes, or (2) the CodeStar Connection used for GitHub is still in PENDING status and needs to be confirmed in the console. Service role permissions for CodeBuild, buildspec syntax errors, and missing S3 buckets would cause failures after the pipeline starts, not prevent triggering.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer needs to store a Docker image in Amazon ECR so it can be used by an ECS task definition. Which sequence of commands should the developer use to push the image?",
+    "options": [
+      "aws ecr get-login-password | docker login, docker tag, docker push",
+      "docker build, docker push, aws ecr create-repository",
+      "aws ecr put-image, docker tag, docker push",
+      "docker login, docker commit, aws ecr upload-image"
+    ],
+    "correctAnswers": [0],
+    "domain": 3,
+    "task": "3.1",
+    "type": "single",
+    "explanation": "To push a Docker image to Amazon ECR, the developer must first authenticate Docker to the ECR registry using 'aws ecr get-login-password' piped to 'docker login', then tag the local image with the ECR repository URI using 'docker tag', and finally push the image using 'docker push'. The repository must already exist. 'aws ecr put-image' and 'aws ecr upload-image' are not valid CLI commands for this workflow.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is using AWS CloudFormation drift detection on a stack. The drift detection results show that a security group resource has been modified outside of CloudFormation. What does this indicate?",
+    "options": [
+      "The actual security group configuration differs from the template-defined configuration, and CloudFormation will automatically remediate the drift",
+      "The actual security group configuration differs from the template-defined configuration, and the developer must manually update the resource or the template",
+      "CloudFormation has detected that the template has a syntax error in the security group definition",
+      "CloudFormation cannot manage the security group because it was imported from another stack"
+    ],
+    "correctAnswers": [1],
+    "domain": 3,
+    "task": "3.2",
+    "type": "single",
+    "explanation": "CloudFormation drift detection identifies when the actual resource configuration differs from what the CloudFormation template defines. However, CloudFormation does NOT automatically remediate drift. The developer must either update the resource to match the template or update the template to match the current resource state. Drift detection does not relate to syntax errors or cross-stack imports.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is creating an AWS CDK application in TypeScript. After making changes to the CDK code, the developer wants to preview the CloudFormation changes before deploying. Which CDK CLI command should be used?",
+    "options": [
+      "cdk diff",
+      "cdk synth",
+      "cdk deploy --dry-run",
+      "cdk validate"
+    ],
+    "correctAnswers": [0],
+    "domain": 3,
+    "task": "3.2",
+    "type": "single",
+    "explanation": "The 'cdk diff' command compares the currently deployed stack with the local CDK code and shows the differences in a readable format, similar to a git diff. 'cdk synth' generates the CloudFormation template but does not compare it against the deployed stack. There is no '--dry-run' flag for 'cdk deploy'. 'cdk validate' is not a standard CDK CLI command.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is configuring a blue/green deployment for an application running on Amazon EC2 instances behind an Application Load Balancer using AWS CodeDeploy. Which components must be configured for this deployment type? (Choose 2)",
+    "options": [
+      "Two target groups associated with the Application Load Balancer",
+      "A single Auto Scaling group with double the desired capacity",
+      "An Auto Scaling group for the replacement environment or instances tagged for the replacement",
+      "A Classic Load Balancer with connection draining enabled",
+      "A CodeDeploy deployment group configured with in-place deployment type"
+    ],
+    "correctAnswers": [0, 2],
+    "domain": 3,
+    "task": "3.3",
+    "type": "multiple",
+    "explanation": "Blue/green deployments with CodeDeploy on EC2 require two target groups (one for the original environment and one for the replacement) and a replacement environment defined by either an Auto Scaling group or instance tags. CodeDeploy reroutes traffic from the original target group to the replacement target group. A Classic Load Balancer does not support target groups. The deployment type must be blue/green, not in-place.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer is writing a buildspec.yml for AWS CodeBuild and needs to cache Maven dependencies between builds to speed up build times. Which section of the buildspec.yml should be configured?",
+    "options": [
+      "The cache section with paths pointing to the local Maven repository",
+      "The artifacts section with a secondary-artifacts mapping for dependencies",
+      "The env section with a cached-variables list",
+      "The install phase with a cache-dependencies command"
+    ],
+    "correctAnswers": [0],
+    "domain": 3,
+    "task": "3.1",
+    "type": "single",
+    "explanation": "The cache section of buildspec.yml specifies paths to directories that should be cached between builds. For Maven, this is typically the local repository directory (~/.m2/repository or /root/.m2/repository). The artifacts section is for build outputs. The env section handles environment variables. There is no cache-dependencies command in the install phase.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer deploys a Lambda function with version 5 published and an alias 'prod' pointing to version 5. The developer publishes version 6 and wants to shift 10% of traffic to version 6 while keeping 90% on version 5. How should the developer configure the alias?",
+    "options": [
+      "Update the 'prod' alias to point to version 6 and create a new alias 'canary' for version 5",
+      "Configure the 'prod' alias with a routing configuration that assigns weight 0.9 to version 5 and weight 0.1 to version 6",
+      "Create an API Gateway canary deployment to split traffic between two Lambda functions",
+      "Use an Application Load Balancer with weighted target groups for each Lambda version"
+    ],
+    "correctAnswers": [1],
+    "domain": 3,
+    "task": "3.3",
+    "type": "single",
+    "explanation": "Lambda alias routing configuration allows splitting traffic between two function versions by assigning weights. The alias points to a primary version and can have an additional version with a specified weight (0.0 to 1.0). Setting the primary to version 5 and the additional to version 6 with weight 0.1 achieves the desired 90/10 split. This is a native Lambda feature and does not require API Gateway canary settings or ALB configurations.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is creating a CloudFormation template that needs to use different AMI IDs based on the AWS Region where the stack is deployed. Which CloudFormation feature should the developer use?",
+    "options": [
+      "The Conditions section with region-based conditions",
+      "The Mappings section with a region-to-AMI mapping and Fn::FindInMap",
+      "The Parameters section with a constrained AMI ID parameter",
+      "The Metadata section with region-specific AMI configurations"
+    ],
+    "correctAnswers": [1],
+    "domain": 3,
+    "task": "3.1",
+    "type": "single",
+    "explanation": "The Mappings section in CloudFormation allows defining key-value lookups, and Fn::FindInMap retrieves values based on keys like AWS::Region. This is the standard pattern for region-specific AMI IDs. While Conditions could work, Mappings with Fn::FindInMap is the recommended and most maintainable approach. Parameters require manual input, and Metadata is for informational purposes, not resource configuration.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is configuring an appspec.yml file for an AWS CodeDeploy deployment to Amazon ECS. Which section of the appspec.yml specifies the replacement task definition and the container details for traffic routing?",
+    "options": [
+      "The hooks section with BeforeInstall and AfterInstall lifecycle events",
+      "The Resources section with a TaskDefinition and ContainerName/ContainerPort properties",
+      "The files section with source and destination mappings for the task definition file",
+      "The permissions section with ECS task execution role details"
+    ],
+    "correctAnswers": [1],
+    "domain": 3,
+    "task": "3.1",
+    "type": "single",
+    "explanation": "For ECS deployments, the appspec.yml Resources section specifies the Amazon ECS service, task definition ARN, container name, and container port for traffic routing. The hooks section defines optional Lambda validation functions but does not configure the task definition. The files and permissions sections are used for EC2/on-premises deployments, not ECS.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer is running 'cdk synth' and receives an error that a required context value is missing. The CDK app uses a VPC lookup to find an existing VPC. What should the developer do to resolve this issue?",
+    "options": [
+      "Manually add the VPC context value to the cdk.context.json file or run 'cdk synth' with AWS credentials that can perform the VPC lookup",
+      "Add the VPC ID as a CloudFormation parameter in the CDK stack",
+      "Remove the VPC lookup and hardcode the VPC ID in the CDK code",
+      "Run 'cdk bootstrap' to initialize the CDK toolkit stack with VPC information"
+    ],
+    "correctAnswers": [0],
+    "domain": 3,
+    "task": "3.2",
+    "type": "single",
+    "explanation": "CDK context lookups (like VPC lookups) require AWS API calls during synthesis. If credentials are not available or the context cache is empty, the lookup fails. The developer can either ensure valid AWS credentials are configured for the lookup to succeed automatically, or manually populate the cdk.context.json file with the required values. 'cdk bootstrap' creates the CDKToolkit stack for deployment assets but does not resolve context lookups.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer needs to configure an Elastic Beanstalk deployment to update instances in batches of 25%, maintaining full capacity throughout the deployment. Which deployment policy should the developer select?",
+    "options": [
+      "All at once",
+      "Rolling",
+      "Rolling with additional batch",
+      "Immutable"
+    ],
+    "correctAnswers": [2],
+    "domain": 3,
+    "task": "3.3",
+    "type": "single",
+    "explanation": "Rolling with additional batch first launches an additional batch of instances to maintain full capacity, then deploys the new version in rolling batches. This ensures the total number of healthy instances never drops below the original capacity. Rolling deployment reduces capacity during the update. All at once causes downtime. Immutable creates a completely new set of instances rather than deploying in batches.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is using AWS CodeBuild and notices that the build environment variables contain sensitive values such as database passwords. What is the MOST secure way to handle these secrets in the buildspec.yml?",
+    "options": [
+      "Store the secrets as plaintext environment variables in the CodeBuild project configuration",
+      "Reference the secrets from AWS Systems Manager Parameter Store (SecureString) or AWS Secrets Manager in the env section of buildspec.yml",
+      "Encrypt the secrets in a .env file and include it in the source code repository",
+      "Pass the secrets as CodePipeline action parameters"
+    ],
+    "correctAnswers": [1],
+    "domain": 3,
+    "task": "3.1",
+    "type": "single",
+    "explanation": "The buildspec.yml env section supports parameter-store and secrets-manager types that securely retrieve secrets at build time without exposing them in the project configuration or source code. Plaintext environment variables are visible in the console. Storing encrypted files in the repository is a security risk. CodePipeline action parameters are not designed for secret management.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is deploying a serverless application with AWS SAM. The SAM template defines an AWS::Serverless::Function with a CodeUri pointing to a local directory. What happens when the developer runs 'sam deploy --guided'?",
+    "options": [
+      "SAM directly uploads the local code to Lambda without any intermediate steps",
+      "SAM packages the local code into a ZIP, uploads it to an S3 bucket, transforms the template to reference the S3 location, and deploys via CloudFormation",
+      "SAM creates a Docker image from the local code and pushes it to Amazon ECR",
+      "SAM copies the local code to an EFS volume mounted on the Lambda function"
+    ],
+    "correctAnswers": [1],
+    "domain": 3,
+    "task": "3.1",
+    "type": "single",
+    "explanation": "When running 'sam deploy', SAM packages the local code referenced by CodeUri into a ZIP archive, uploads it to an S3 bucket (the deployment bucket), transforms the SAM template into a standard CloudFormation template with the S3 references, and then deploys using CloudFormation change sets. SAM does not upload directly to Lambda or create Docker images unless explicitly configured for container image packaging.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A development team is using AWS CodeDeploy for a Lambda deployment. They want to run validation tests after the new Lambda version is deployed but before any traffic is shifted. Which appspec.yml lifecycle event hook should they use?",
+    "options": [
+      "BeforeAllowTraffic",
+      "AfterAllowTraffic",
+      "BeforeInstall",
+      "ApplicationStart"
+    ],
+    "correctAnswers": [0],
+    "domain": 3,
+    "task": "3.3",
+    "type": "single",
+    "explanation": "For Lambda deployments, the BeforeAllowTraffic hook runs after the new Lambda function version is deployed but before any traffic is shifted to it. This is the correct place to run validation tests. AfterAllowTraffic runs after traffic shifting is complete. BeforeInstall and ApplicationStart are lifecycle events for EC2/on-premises deployments, not Lambda deployments.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is troubleshooting a CloudFormation stack that is stuck in UPDATE_ROLLBACK_FAILED state. Which actions can the developer take to resolve this situation? (Choose 2)",
+    "options": [
+      "Delete the stack and recreate it from scratch",
+      "Use the continue-update-rollback API call, optionally skipping the resources that failed to roll back",
+      "Run CloudFormation drift detection to automatically fix the stuck resources",
+      "Manually fix the underlying resource issue and then use continue-update-rollback",
+      "Wait for CloudFormation to automatically retry the rollback after a timeout period"
+    ],
+    "correctAnswers": [1, 3],
+    "domain": 3,
+    "task": "3.2",
+    "type": "multiple",
+    "explanation": "When a stack is in UPDATE_ROLLBACK_FAILED state, the developer can either: (1) manually fix the underlying resource that caused the rollback failure, then call ContinueUpdateRollback, or (2) call ContinueUpdateRollback with the ResourcesToSkip parameter to skip the problematic resources. CloudFormation does not automatically retry rollbacks. Drift detection identifies configuration differences but does not fix stuck states. Deleting the stack may not be possible in this state without first completing the rollback.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer is deploying a multi-container application to Amazon ECS using a CI/CD pipeline. The pipeline needs to build Docker images, push them to ECR, and update the ECS service with the new image. Which file should the CodeBuild project produce as an output artifact to trigger the ECS deployment in CodePipeline?",
+    "options": [
+      "A Dockerfile with the updated image tag",
+      "An imagedefinitions.json file containing the container name and image URI",
+      "An appspec.yml file with the new task definition ARN",
+      "A taskdef.json file with the complete ECS task definition"
+    ],
+    "correctAnswers": [1],
+    "domain": 3,
+    "task": "3.1",
+    "type": "single",
+    "explanation": "When using the standard ECS deploy action in CodePipeline, the input artifact must contain an imagedefinitions.json file that maps container names to their image URIs (including the new tag). CodePipeline uses this file to update the ECS task definition and service. An appspec.yml with taskdef.json is used for the CodeDeploy-to-ECS (blue/green) action type, which is a different deployment approach.",
+    "difficulty": "hard"
+  }
+]

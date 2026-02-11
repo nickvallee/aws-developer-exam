@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Question {
+  id             String   @id @default(cuid())
+  stem           String
+  options        String   // JSON array of option strings
+  correctAnswers String   // JSON array of correct answer indices
+  domain         Int      // 1-4
+  task           String   // e.g. "1.1", "2.3"
+  type           String   // "single" or "multiple"
+  explanation    String
+  difficulty     String   @default("medium") // easy, medium, hard
+  createdAt      DateTime @default(now())
+
+  examQuestions ExamQuestion[]
+}
+
+model ExamAttempt {
+  id              String   @id @default(cuid())
+  startedAt       DateTime @default(now())
+  completedAt     DateTime?
+  totalScore      Int?     // 100-1000 scaled
+  rawScore        Int?     // number correct
+  totalQuestions   Int      @default(65)
+  passed          Boolean?
+  domain1Score    Float?   // percentage correct per domain
+  domain2Score    Float?
+  domain3Score    Float?
+  domain4Score    Float?
+  timeLimitSeconds Int     @default(7800) // 130 minutes
+
+  questions ExamQuestion[]
+}
+
+model ExamQuestion {
+  id              String   @id @default(cuid())
+  attemptId       String
+  questionId      String
+  position        Int      // 0-64
+  selectedAnswers String?  // JSON array of selected indices
+  flagged         Boolean  @default(false)
+  isCorrect       Boolean?
+
+  attempt  ExamAttempt @relation(fields: [attemptId], references: [id])
+  question Question    @relation(fields: [questionId], references: [id])
+
+  @@unique([attemptId, position])
+  @@index([attemptId])
+}

@@ -1,0 +1,381 @@
+[
+  {
+    "stem": "A developer is troubleshooting a Lambda function that intermittently times out when processing messages from an SQS queue. The function's default timeout is 3 seconds. Logs show the function occasionally takes up to 25 seconds to complete. What is the MOST likely root cause?",
+    "options": [
+      "The Lambda function's memory allocation is too low, causing slower CPU performance",
+      "The SQS visibility timeout is shorter than the Lambda timeout",
+      "The Lambda function is experiencing cold starts due to a large deployment package",
+      "The Lambda function's timeout is set too low for the processing workload"
+    ],
+    "correctAnswers": [3],
+    "domain": 4,
+    "task": "4.1",
+    "type": "single",
+    "explanation": "When a Lambda function intermittently times out and logs show execution can take up to 25 seconds, the most likely root cause is that the configured timeout (3 seconds) is too low for the workload. The timeout should be increased to accommodate the longest expected execution time. While cold starts and memory allocation can contribute to slower performance, the primary issue here is the mismatch between the configured timeout and the actual processing time needed.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer notices that an API Gateway REST API returns 502 Bad Gateway errors sporadically. The backend is a Lambda function. Which steps should the developer take to identify the root cause? (Choose 2)",
+    "options": [
+      "Check CloudWatch Logs for the Lambda function to identify unhandled exceptions",
+      "Increase the API Gateway throttling limits",
+      "Verify that the Lambda function returns a response in the correct format expected by API Gateway",
+      "Enable API Gateway caching to reduce backend errors",
+      "Redeploy the API Gateway stage to a new endpoint"
+    ],
+    "correctAnswers": [0, 2],
+    "domain": 4,
+    "task": "4.1",
+    "type": "multiple",
+    "explanation": "A 502 Bad Gateway error from API Gateway with a Lambda backend typically means the Lambda function returned an invalid response or threw an unhandled exception. The developer should (1) check CloudWatch Logs for the Lambda function to find errors or exceptions, and (2) verify the Lambda function returns a properly formatted response (with statusCode, headers, and body). Throttling limits relate to 429 errors, caching would not fix backend errors, and redeploying the stage would not address the underlying issue.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is using AWS X-Ray to trace requests through a microservices application. They want to filter traces to find all requests from a specific customer that resulted in errors. What should the developer do?",
+    "options": [
+      "Add X-Ray annotations with the customer ID and error status to segments",
+      "Add X-Ray metadata with the customer ID and error status to segments",
+      "Use X-Ray groups to automatically tag traces with customer information",
+      "Configure X-Ray sampling rules to only capture traces for that customer"
+    ],
+    "correctAnswers": [0],
+    "domain": 4,
+    "task": "4.2",
+    "type": "single",
+    "explanation": "X-Ray annotations are key-value pairs that are indexed and can be used with filter expressions to search and filter traces. Metadata is not indexed and cannot be used in filter expressions. The developer should add annotations for the customer ID and error status, then use filter expressions like annotation.customerId = 'ABC123' AND annotation.error = true. Groups define filter expressions but rely on annotations. Sampling rules control which requests are traced, not how they are filtered after collection.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer's DynamoDB table is experiencing throttling on read operations. The table has a partition key of 'userId' and the application frequently reads data for a small set of popular users. Which solution BEST addresses this issue?",
+    "options": [
+      "Increase the table's provisioned read capacity units (RCUs)",
+      "Add a DynamoDB Accelerator (DAX) cluster in front of the table",
+      "Change the table to use on-demand capacity mode",
+      "Create a Global Secondary Index with a different partition key"
+    ],
+    "correctAnswers": [1],
+    "domain": 4,
+    "task": "4.3",
+    "type": "single",
+    "explanation": "This is a classic hot partition problem where a small number of partition keys receive a disproportionate amount of traffic. DAX is the best solution because it provides an in-memory cache that absorbs the repeated reads for popular items, reducing the load on the underlying DynamoDB table. Simply increasing RCUs may not help because the capacity is distributed across partitions and the hot partitions would still be throttled. On-demand mode has the same per-partition limits. A GSI would still have the same hot key problem.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is uploading large files (5 GB) to Amazon S3 and experiencing slow upload speeds from users in Asia to a bucket in us-east-1. Which approach will MOST improve upload performance?",
+    "options": [
+      "Enable S3 Transfer Acceleration on the bucket",
+      "Use S3 server-side encryption with AWS KMS",
+      "Enable versioning on the S3 bucket",
+      "Change the S3 storage class to S3 Intelligent-Tiering"
+    ],
+    "correctAnswers": [0],
+    "domain": 4,
+    "task": "4.3",
+    "type": "single",
+    "explanation": "S3 Transfer Acceleration uses Amazon CloudFront edge locations to accelerate uploads. Data is routed from the user to the nearest edge location and then transferred to S3 over Amazon's optimized network backbone. This significantly improves upload speeds for geographically distant users. The developer should also use multipart upload for files over 100 MB, but among the given options, Transfer Acceleration directly addresses the cross-region latency issue. Encryption, versioning, and storage classes do not affect upload speed.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is instrumenting an application with CloudWatch. They need to track the number of failed payment transactions per minute and trigger an alarm when failures exceed 10 in any 5-minute period. What is the correct approach?",
+    "options": [
+      "Publish a custom CloudWatch metric using PutMetricData with each failed transaction, then create an alarm with a Sum statistic over a 5-minute period with a threshold of 10",
+      "Write failed transactions to CloudWatch Logs and create a metric filter, then use a Rate statistic alarm",
+      "Use the CloudWatch embedded metric format in application logs and create an alarm using the Average statistic over 5 minutes",
+      "Create a CloudWatch Events rule that triggers on payment failures and counts them using a Step Functions state machine"
+    ],
+    "correctAnswers": [0],
+    "domain": 4,
+    "task": "4.2",
+    "type": "single",
+    "explanation": "The correct approach is to publish custom metrics using PutMetricData each time a payment fails (value of 1 per failure), then create a CloudWatch alarm that evaluates the Sum statistic over a 5-minute period with a threshold of 10. This directly counts the total number of failures in the evaluation period. While CloudWatch Logs with metric filters could also work, using PutMetricData is more direct and reliable for this use case. The Average statistic would not correctly count total failures, and CloudWatch Events is not designed for this pattern.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is debugging a Lambda function that processes records from a DynamoDB Stream. Some records appear to be processed multiple times, causing duplicate entries in a downstream system. What should the developer implement to resolve this?",
+    "options": [
+      "Increase the Lambda function's reserved concurrency",
+      "Implement idempotency in the Lambda function using a DynamoDB table to track processed record IDs",
+      "Change the DynamoDB Stream view type to NEW_IMAGE",
+      "Reduce the batch size of the event source mapping to 1"
+    ],
+    "correctAnswers": [1],
+    "domain": 4,
+    "task": "4.1",
+    "type": "single",
+    "explanation": "DynamoDB Streams with Lambda uses an at-least-once delivery model, meaning records can be delivered more than once (e.g., due to retries after partial failures). The correct solution is to implement idempotency by tracking processed record IDs in a separate DynamoDB table. Before processing a record, the function checks if the record ID already exists. This prevents duplicate processing regardless of how many times the record is delivered. Changing concurrency, stream view type, or batch size does not address the fundamental at-least-once delivery guarantee.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "An application uses API Gateway with a Lambda authorizer. Users report receiving 403 Forbidden errors even after providing valid credentials. The developer confirms the Lambda authorizer returns a valid IAM policy. What is the MOST likely cause?",
+    "options": [
+      "The API Gateway stage has request throttling enabled",
+      "The Lambda authorizer's response is being cached, and a previously denied policy is being returned for different users",
+      "The Lambda authorizer function has insufficient memory allocated",
+      "The API Gateway endpoint type needs to be changed from regional to edge-optimized"
+    ],
+    "correctAnswers": [1],
+    "domain": 4,
+    "task": "4.1",
+    "type": "single",
+    "explanation": "API Gateway caches Lambda authorizer responses by default based on the authorization token. If the cache key is not properly configured, a deny policy generated for one user could be cached and applied to subsequent requests from different users with different tokens. The solution is to either disable caching on the authorizer or ensure the cache key (token source) uniquely identifies each user. Throttling produces 429 errors, not 403. Memory allocation and endpoint type would not cause this specific behavior.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer is using CloudWatch Logs Insights to analyze Lambda function performance. Which query correctly finds the top 10 most expensive Lambda invocations by duration in the last hour?",
+    "options": [
+      "fields @timestamp, @message | filter @type = 'REPORT' | sort @duration desc | limit 10",
+      "SELECT timestamp, duration FROM lambda_logs ORDER BY duration DESC LIMIT 10",
+      "fields @timestamp, @duration | filter @message like /REPORT/ | stats max(@duration) by @requestId | sort max_duration desc | limit 10",
+      "filter @type = 'REPORT' | fields @requestId, @duration, @billedDuration, @memorySize, @maxMemoryUsed | sort @duration desc | limit 10"
+    ],
+    "correctAnswers": [3],
+    "domain": 4,
+    "task": "4.2",
+    "type": "single",
+    "explanation": "The correct CloudWatch Logs Insights query filters for REPORT log entries (which contain execution metrics), selects relevant fields including duration and memory usage, sorts by duration in descending order, and limits to 10 results. Option A is close but uses @message unnecessarily. Option B uses SQL syntax, which is not the CloudWatch Logs Insights query syntax. Option C uses an unnecessary stats aggregation. Option D correctly uses the @type field to filter REPORT entries and includes all relevant performance fields.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer's Lambda function is experiencing high cold start latency of 8-10 seconds. The function uses a Java runtime, connects to an RDS database, and has a 512 MB memory allocation with a 200 MB deployment package. Which actions will MOST effectively reduce cold start times? (Choose 2)",
+    "options": [
+      "Increase the Lambda function's memory to 1536 MB or higher",
+      "Move database connection initialization outside the handler function",
+      "Switch the Lambda function runtime from Java to Python",
+      "Enable Lambda Provisioned Concurrency for the function",
+      "Reduce the deployment package size by removing unused dependencies"
+    ],
+    "correctAnswers": [3, 4],
+    "domain": 4,
+    "task": "4.3",
+    "type": "multiple",
+    "explanation": "Provisioned Concurrency keeps function instances warm and initialized, effectively eliminating cold starts for the provisioned capacity. Reducing the deployment package size by removing unused dependencies directly reduces the time needed to load the function code during initialization. While increasing memory also increases CPU (which helps), and moving initialization outside the handler is a best practice, Provisioned Concurrency is the most effective cold start mitigation, and reducing package size addresses one of the main contributors to the long cold start (200 MB is very large). Database connection reuse outside the handler helps with warm starts but the connection still needs to be established during cold starts.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer wants to implement a caching strategy for a read-heavy application that reads individual items from DynamoDB. The application requires microsecond response times for cached reads. Which caching solution should the developer use?",
+    "options": [
+      "Amazon ElastiCache for Redis",
+      "DynamoDB Accelerator (DAX)",
+      "Amazon CloudFront",
+      "API Gateway caching"
+    ],
+    "correctAnswers": [1],
+    "domain": 4,
+    "task": "4.3",
+    "type": "single",
+    "explanation": "DAX is purpose-built for DynamoDB and provides microsecond response times for cached reads. It is a fully managed, in-memory cache that sits in front of DynamoDB and is API-compatible with DynamoDB, requiring minimal code changes. ElastiCache for Redis can provide sub-millisecond latency but requires application-level cache management code and is not DynamoDB-specific. CloudFront is a CDN for HTTP content. API Gateway caching is for API responses, not direct DynamoDB item reads.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer receives a 429 Too Many Requests error from API Gateway. The developer has confirmed that the account-level throttle limit has not been reached. What should the developer investigate next?",
+    "options": [
+      "Check if the API stage has a method-level throttling configuration that is too restrictive",
+      "Verify the API Gateway SSL certificate has not expired",
+      "Check if the backend Lambda function is returning a 429 status code",
+      "Verify the API Gateway deployment is using the latest stage"
+    ],
+    "correctAnswers": [0],
+    "domain": 4,
+    "task": "4.1",
+    "type": "single",
+    "explanation": "API Gateway throttling can be configured at multiple levels: account level, stage level, and method level. If the account-level limit is not reached, the developer should check stage-level and method-level throttle settings in the usage plan or stage settings, as these could impose lower limits. An expired SSL certificate would cause connection errors, not 429 responses. While a Lambda backend could return 429, the question states the error is from API Gateway. Stage deployment is unrelated to throttling.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is configuring X-Ray sampling rules for a production application. The application receives 10,000 requests per second, and the developer wants to trace 1% of all requests plus all requests that result in errors. How should the developer configure this?",
+    "options": [
+      "Set the default sampling rule to a fixed rate of 0.01 (1%) and create a custom rule with a rate of 1.0 that matches requests with fault=true",
+      "Set the reservoir size to 100 and fixed rate to 0.01 in the default rule, then handle error tracing in application code by calling the X-Ray SDK to force-sample error requests",
+      "Create two sampling rules: one with priority 1 for error requests at 100% and another with priority 2 as the default at 1%",
+      "Disable sampling entirely and use CloudWatch Logs to capture all error details instead"
+    ],
+    "correctAnswers": [1],
+    "domain": 4,
+    "task": "4.2",
+    "type": "single",
+    "explanation": "X-Ray sampling rules alone cannot filter based on the response status (errors) because the sampling decision is made at the start of the request before the outcome is known. The correct approach is to set the default sampling rule with a reservoir and fixed rate for baseline sampling, then in the application code, use the X-Ray SDK to mark segments as sampled when errors occur. This ensures error traces are always captured. Option A and C try to match on errors in sampling rules, but the error status is not known at sampling time. Option D loses all tracing benefits.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer notices that a Lambda function connected to a VPC takes 10+ seconds to initialize, while the same function without VPC connectivity initializes in under 1 second. The function needs to access resources in the VPC. What is the recommended solution?",
+    "options": [
+      "Use a NAT Gateway to speed up VPC network initialization",
+      "Ensure the Lambda function is using the current VPC networking model with Hyperplane ENIs, which are created when the function is configured rather than at invocation time",
+      "Place the Lambda function in a public subnet instead of a private subnet",
+      "Increase the Lambda function's timeout to accommodate the slower initialization"
+    ],
+    "correctAnswers": [1],
+    "domain": 4,
+    "task": "4.1",
+    "type": "single",
+    "explanation": "AWS improved Lambda VPC networking in 2019 by introducing Hyperplane ENIs, which are created and attached when the function is configured (or updated), not at invocation time. This reduced VPC cold start penalties from 10+ seconds to negligible. If a function is still experiencing long VPC initialization times, it may be using the legacy networking model and should be updated. The developer should verify the function is using the current model. NAT Gateways provide internet access but do not speed up ENI creation. Placing Lambda in a public subnet does not solve the issue. Increasing timeout masks the problem rather than solving it.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer's application writes items to a DynamoDB table using the BatchWriteItem API. Some items intermittently fail to be written, but the API call itself does not return an error. What should the developer do?",
+    "options": [
+      "Switch to using PutItem for each individual item instead of BatchWriteItem",
+      "Check the UnprocessedItems in the BatchWriteItem response and implement exponential backoff retry logic for those items",
+      "Increase the table's write capacity units to prevent any throttling",
+      "Enable DynamoDB Streams to capture and reprocess failed writes"
+    ],
+    "correctAnswers": [1],
+    "domain": 4,
+    "task": "4.1",
+    "type": "single",
+    "explanation": "BatchWriteItem can partially succeed, meaning some items may not be written. These items are returned in the UnprocessedItems field of the response. The developer must check this field and retry the unprocessed items using exponential backoff. This is a well-documented DynamoDB best practice. Switching to PutItem would reduce throughput. While increasing WCUs might help, it does not address the code issue of not handling partial failures. DynamoDB Streams capture successful writes, not failed ones.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is using Amazon ElastiCache for Redis to cache database query results. The application experiences a sudden spike in cache misses, causing the database to become overloaded. Investigation reveals that many cache keys expired at the same time. What pattern should the developer implement to prevent this?",
+    "options": [
+      "Use ElastiCache cluster mode to distribute keys across more shards",
+      "Implement cache key expiration with jitter by adding a random offset to the TTL values",
+      "Increase the maximum memory of the ElastiCache nodes",
+      "Switch from Redis to Memcached for better cache distribution"
+    ],
+    "correctAnswers": [1],
+    "domain": 4,
+    "task": "4.3",
+    "type": "single",
+    "explanation": "This is a cache stampede (or thundering herd) problem caused by many keys expiring simultaneously. The solution is to add jitter (random variance) to the TTL values so that keys expire at slightly different times, spreading the load on the database. For example, instead of a TTL of 3600 seconds for all keys, use 3600 + random(0, 300). Cluster mode helps with data distribution but not simultaneous expiration. Increasing memory does not prevent expiration. Switching to Memcached does not address the underlying TTL synchronization issue.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer needs to monitor the number of 5xx errors returned by an API Gateway REST API and receive notifications when the error rate exceeds 5% of total requests. What is the correct configuration?",
+    "options": [
+      "Create a CloudWatch alarm on the 5XXError metric using the Average statistic with a threshold of 0.05",
+      "Create a CloudWatch alarm using a math expression that divides the Sum of 5XXError by the Sum of Count, with a threshold of 0.05",
+      "Enable API Gateway access logging and create a CloudWatch Logs metric filter for 5xx status codes",
+      "Use X-Ray to track error rates and configure an X-Ray alarm for 5xx errors"
+    ],
+    "correctAnswers": [1],
+    "domain": 4,
+    "task": "4.2",
+    "type": "single",
+    "explanation": "To calculate the error rate as a percentage of total requests, you need a CloudWatch metric math expression that divides the 5XXError metric (Sum) by the Count metric (Sum), which represents total API calls. The result gives the error rate as a decimal. A threshold of 0.05 represents 5%. The Average statistic of the 5XXError metric does not give you a percentage of total requests. While access logging with metric filters could work, it is more complex and less efficient than using the built-in metrics. X-Ray does not natively support CloudWatch alarms for error rates.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer's Lambda function processes images uploaded to an S3 bucket. The function is configured with 128 MB of memory and occasionally fails with an 'Runtime exited with error: signal: killed' message. What is the MOST likely cause?",
+    "options": [
+      "The Lambda function exceeded its configured memory limit",
+      "The Lambda function's execution role lacks S3 permissions",
+      "The S3 event notification is configured incorrectly",
+      "The Lambda function's timeout was reached"
+    ],
+    "correctAnswers": [0],
+    "domain": 4,
+    "task": "4.1",
+    "type": "single",
+    "explanation": "The error message 'Runtime exited with error: signal: killed' in Lambda indicates that the process was terminated by the operating system, which happens when the function exceeds its configured memory limit. Image processing is memory-intensive, and 128 MB is likely insufficient. The developer should increase the memory allocation. Permission errors would produce access denied exceptions, not kill signals. Incorrect event notifications would prevent the function from being invoked. Timeout errors produce a different error message ('Task timed out after X seconds').",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is implementing distributed tracing with AWS X-Ray across multiple microservices. Service A calls Service B via HTTP, and Service B calls Service C. Traces are appearing for Service A and Service C, but not for Service B. What should the developer check? (Choose 2)",
+    "options": [
+      "Verify that the X-Ray daemon is running and accessible from Service B's environment",
+      "Check that Service B propagates the X-Ray trace header (X-Amzn-Trace-Id) to downstream calls",
+      "Ensure that Service B has a larger X-Ray segment size limit configured",
+      "Verify that Service B's IAM role has the xray:PutTraceSegments and xray:PutTelemetryRecords permissions",
+      "Restart the X-Ray service in the AWS Console"
+    ],
+    "correctAnswers": [0, 3],
+    "domain": 4,
+    "task": "4.2",
+    "type": "multiple",
+    "explanation": "If traces appear for Services A and C but not B, the issue is that Service B is not sending its trace data to X-Ray. The two most likely causes are: (1) the X-Ray daemon is not running or not accessible from Service B's compute environment, so segments cannot be sent, and (2) Service B's IAM role lacks the necessary permissions (xray:PutTraceSegments and xray:PutTelemetryRecords) to submit trace data. Trace header propagation affects downstream visibility but would not cause Service B's own segments to be missing. There is no segment size limit configuration, and X-Ray is not a service that can be restarted from the console.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer has a Lambda function that makes calls to an external third-party API. The external API has a rate limit of 100 requests per second. The Lambda function can have up to 500 concurrent executions. How should the developer prevent exceeding the external API's rate limit?",
+    "options": [
+      "Set the Lambda function's reserved concurrency to 100",
+      "Implement an SQS queue with a Lambda event source mapping using a maximum concurrency of 100",
+      "Use API Gateway throttling to limit incoming requests to 100 per second",
+      "Add a sleep timer in the Lambda function code to space out requests"
+    ],
+    "correctAnswers": [0],
+    "domain": 4,
+    "task": "4.3",
+    "type": "single",
+    "explanation": "Setting reserved concurrency to 100 ensures that no more than 100 Lambda function instances run simultaneously, which effectively limits the maximum number of concurrent requests to the external API. While this is a simplistic approach (each execution might not take exactly 1 second), it provides a hard upper bound. An SQS queue with maximum concurrency could also work but adds unnecessary complexity for this use case. API Gateway throttling would throttle incoming callers but might not map 1:1 to external API calls. A sleep timer is unreliable and wastes execution time and cost.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is troubleshooting an application that returns stale data to users. The application architecture uses CloudFront in front of API Gateway, which invokes a Lambda function that reads from DynamoDB. Where should the developer look FIRST to identify the caching layer returning stale data?",
+    "options": [
+      "Check the DynamoDB table's read consistency settings",
+      "Check the CloudFront distribution's cache behaviors and TTL settings",
+      "Check the Lambda function's /tmp directory for cached files",
+      "Check the API Gateway stage's method response caching"
+    ],
+    "correctAnswers": [1],
+    "domain": 4,
+    "task": "4.1",
+    "type": "single",
+    "explanation": "In an architecture with multiple caching layers (CloudFront, API Gateway caching, application-level), CloudFront is the outermost layer and the most common source of stale data issues. CloudFront caches responses at edge locations based on the cache behavior configuration and TTL settings. The developer should first check CloudFront's cache behavior settings, including default TTL, max TTL, and any cache-control headers being honored. If CloudFront is caching responses too aggressively, users will see stale data regardless of how fresh the backend data is.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is optimizing a DynamoDB table that supports both a Query-heavy workload on the base table and a Scan operation on a Global Secondary Index (GSI). The GSI is experiencing throttling that is also affecting writes to the base table. What is causing this issue?",
+    "options": [
+      "The GSI has a different partition key than the base table, causing replication lag",
+      "GSI back pressure is throttling writes to the base table because the GSI does not have enough write capacity",
+      "The base table and GSI share the same read capacity, and Scans are consuming all available RCUs",
+      "DynamoDB Streams is consuming write capacity on the GSI"
+    ],
+    "correctAnswers": [1],
+    "domain": 4,
+    "task": "4.1",
+    "type": "single",
+    "explanation": "When a GSI does not have sufficient write capacity to keep up with the base table's writes, DynamoDB applies back pressure to the base table, throttling writes even if the base table has available capacity. This is known as GSI back pressure. Every write to the base table that affects the GSI also requires a write to the GSI, so the GSI's write capacity must be sufficient to handle the write throughput. The solution is to increase the GSI's write capacity units or switch to on-demand mode. The base table and GSI have independent capacity settings, and DynamoDB Streams has its own dedicated capacity.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer is using CloudWatch Logs to troubleshoot a production issue. The application generates thousands of log entries per second. The developer needs to find all log entries containing a specific transaction ID across multiple log groups within the last 30 minutes. What is the MOST efficient approach?",
+    "options": [
+      "Use the CloudWatch Logs console to manually search each log group",
+      "Use CloudWatch Logs Insights to query across multiple log groups with a filter for the transaction ID",
+      "Export the logs to S3 and use Amazon Athena to query them",
+      "Create a CloudWatch Logs subscription filter for the transaction ID"
+    ],
+    "correctAnswers": [1],
+    "domain": 4,
+    "task": "4.2",
+    "type": "single",
+    "explanation": "CloudWatch Logs Insights allows querying across multiple log groups simultaneously and can quickly search through large volumes of log data. A query like 'fields @timestamp, @message | filter @message like /transaction-id-123/ | sort @timestamp desc' across the relevant log groups would efficiently find all matching entries. Manual searching is too slow. Exporting to S3 and using Athena introduces significant delay. Subscription filters are for ongoing log processing, not ad-hoc historical searches.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is implementing error handling for an asynchronous Lambda function invoked by S3 event notifications. Failed events need to be captured for later investigation. Which configuration should the developer implement?",
+    "options": [
+      "Configure a Dead Letter Queue (DLQ) on the Lambda function with an SQS queue as the target",
+      "Configure the S3 bucket to retry failed event notifications",
+      "Enable Lambda function versioning to capture failed events",
+      "Configure CloudTrail to log all Lambda invocation failures"
+    ],
+    "correctAnswers": [0],
+    "domain": 4,
+    "task": "4.3",
+    "type": "single",
+    "explanation": "For asynchronous Lambda invocations (such as those triggered by S3 events), configuring a Dead Letter Queue (DLQ) with an SQS queue ensures that events that fail after all retry attempts are sent to the queue for later investigation and reprocessing. Lambda automatically retries asynchronous invocations twice before sending the event to the DLQ. Alternatively, a Lambda destination for failures could be used. S3 does not have a retry mechanism for event notifications at the bucket level. Versioning and CloudTrail do not capture failed event payloads.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is using S3 multipart upload for files larger than 100 MB. The application occasionally crashes during upload, leaving incomplete multipart uploads that consume storage. What should the developer configure to address this? (Choose 2)",
+    "options": [
+      "Create an S3 Lifecycle rule to automatically abort incomplete multipart uploads after a specified number of days",
+      "Enable S3 versioning to track incomplete uploads",
+      "Implement the AbortMultipartUpload API call in the application's error handling code",
+      "Enable S3 server access logging to track incomplete uploads",
+      "Configure S3 event notifications for failed uploads"
+    ],
+    "correctAnswers": [0, 2],
+    "domain": 4,
+    "task": "4.3",
+    "type": "multiple",
+    "explanation": "To handle incomplete multipart uploads, the developer should implement two complementary approaches: (1) Create an S3 Lifecycle rule to automatically abort incomplete multipart uploads after a specified period (e.g., 7 days) as a safety net, and (2) call AbortMultipartUpload in the application's error handling code to clean up immediately when a failure is detected. The lifecycle rule acts as a backstop for cases where the application cannot clean up (e.g., process crash). Versioning tracks completed object versions, not incomplete uploads. Access logging and event notifications provide visibility but do not clean up incomplete uploads.",
+    "difficulty": "medium"
+  }
+]
