@@ -25,6 +25,8 @@ interface ExamSessionState {
   answers: Record<number, number[]>;
   flags: Record<number, boolean>;
   currentIndex: number;
+  paused: boolean;
+  totalPausedSeconds: number;
   loading: boolean;
   submitting: boolean;
   submitted: boolean;
@@ -37,6 +39,8 @@ type ExamAction =
   | { type: "GO_TO_QUESTION"; index: number }
   | { type: "NEXT_QUESTION" }
   | { type: "PREV_QUESTION" }
+  | { type: "PAUSE_EXAM"; totalPausedSeconds: number }
+  | { type: "RESUME_EXAM"; totalPausedSeconds: number }
   | { type: "START_SUBMIT" }
   | { type: "SUBMIT_COMPLETE" };
 
@@ -75,6 +79,10 @@ function examReducer(
         ...state,
         currentIndex: Math.max(state.currentIndex - 1, 0),
       };
+    case "PAUSE_EXAM":
+      return { ...state, paused: true, totalPausedSeconds: action.totalPausedSeconds };
+    case "RESUME_EXAM":
+      return { ...state, paused: false, totalPausedSeconds: action.totalPausedSeconds };
     case "START_SUBMIT":
       return { ...state, submitting: true };
     case "SUBMIT_COMPLETE":
@@ -93,6 +101,8 @@ const initialState: ExamSessionState = {
   answers: {},
   flags: {},
   currentIndex: 0,
+  paused: false,
+  totalPausedSeconds: 0,
   loading: true,
   submitting: false,
   submitted: false,
@@ -148,6 +158,8 @@ export function useExamSession(attemptId: string) {
           answers,
           flags,
           currentIndex: 0,
+          paused: !!data.pausedAt,
+          totalPausedSeconds: data.totalPausedSeconds || 0,
           loading: false,
           submitting: false,
           submitted: false,
@@ -214,6 +226,38 @@ export function useExamSession(attemptId: string) {
     [attemptId, state.flags, state.answers]
   );
 
+  const pauseExam = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/exam/${attemptId}/pause`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "pause" }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        dispatch({ type: "PAUSE_EXAM", totalPausedSeconds: data.totalPausedSeconds });
+      }
+    } catch (error) {
+      console.error("Pause failed:", error);
+    }
+  }, [attemptId]);
+
+  const resumeExam = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/exam/${attemptId}/pause`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "resume" }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        dispatch({ type: "RESUME_EXAM", totalPausedSeconds: data.totalPausedSeconds });
+      }
+    } catch (error) {
+      console.error("Resume failed:", error);
+    }
+  }, [attemptId]);
+
   const submitExam = useCallback(async () => {
     dispatch({ type: "START_SUBMIT" });
     try {
@@ -235,6 +279,8 @@ export function useExamSession(attemptId: string) {
     dispatch,
     setAnswer,
     toggleFlag,
+    pauseExam,
+    resumeExam,
     submitExam,
     goToQuestion: (index: number) =>
       dispatch({ type: "GO_TO_QUESTION", index }),

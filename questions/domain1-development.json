@@ -7,9 +7,7 @@
       "Configure S3 replication to copy objects to a Lambda-enabled bucket",
       "Create an SQS queue subscribed to the S3 bucket and configure Lambda to poll the queue"
     ],
-    "correctAnswers": [
-      0
-    ],
+    "correctAnswers": [0],
     "domain": 1,
     "task": "1.1",
     "type": "single",
@@ -17,38 +15,19 @@
     "difficulty": "easy"
   },
   {
-    "stem": "A developer is writing a Lambda function in Python that queries a DynamoDB table. The function occasionally fails with a ProvisionedThroughputExceededException. Which approach should the developer implement to handle this error most effectively?",
+    "stem": "A company's e-commerce application experiences intermittent ProvisionedThroughputExceededException errors when reading from a DynamoDB table during flash sales. The development team wants a code-level solution that handles these transient errors gracefully without requiring infrastructure changes. What should the developer implement?",
     "options": [
       "Increase the Lambda function timeout to allow more time for retries",
-      "Use the AWS SDK's built-in exponential backoff and retry mechanism by configuring the retry settings in the boto3 client configuration",
-      "Catch the exception and immediately retry the request in a loop until it succeeds",
-      "Switch from provisioned capacity mode to on-demand capacity mode to eliminate all throttling"
+      "Configure the AWS SDK client with appropriate retry settings and exponential backoff",
+      "Catch the exception and immediately retry the request in a tight loop until it succeeds",
+      "Switch the entire table from provisioned capacity mode to on-demand capacity mode"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 1,
     "task": "1.1",
     "type": "single",
-    "explanation": "The AWS SDK (boto3) includes built-in retry logic with exponential backoff. Configuring the retry settings through the client configuration (e.g., using botocore.config.Config with retry parameters) is the recommended approach. Immediate retries without backoff can worsen throttling. While switching to on-demand mode can help, it doesn't address the coding best practice of handling transient errors.",
+    "explanation": "The AWS SDK includes built-in retry logic with exponential backoff. Configuring the retry settings through the client configuration is the recommended code-level approach for handling transient throttling errors. Immediate retries without backoff can worsen throttling. Switching to on-demand mode is an infrastructure change, not a code-level solution, and the question specifically asks for a code-level fix.",
     "difficulty": "medium"
-  },
-  {
-    "stem": "A developer is implementing pagination for a DynamoDB Scan operation that returns a large dataset. The application must retrieve all items from the table. How should the developer implement the pagination logic?",
-    "options": [
-      "Set the Limit parameter to the total number of items in the table",
-      "Check for a LastEvaluatedKey in the response and use it as ExclusiveStartKey in the next request, continuing until LastEvaluatedKey is no longer present",
-      "Use the Select parameter set to ALL_ATTRIBUTES and the ConsistentRead parameter set to true",
-      "Increase the table's read capacity units to return all items in a single response"
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 1,
-    "task": "1.3",
-    "type": "single",
-    "explanation": "DynamoDB paginates Scan results. Each response includes a LastEvaluatedKey if there are more items to retrieve. The developer must use this value as the ExclusiveStartKey in subsequent requests and continue until LastEvaluatedKey is absent from the response, indicating all items have been retrieved.",
-    "difficulty": "easy"
   },
   {
     "stem": "A company uses Amazon API Gateway with a REST API to expose a Lambda function. The API must support Cross-Origin Resource Sharing (CORS) for a web application hosted on a different domain. Which steps must the developer take to enable CORS? (Choose 2)",
@@ -59,10 +38,7 @@
       "Configure an API Gateway usage plan to whitelist the web application's domain",
       "Create a custom domain name in API Gateway that matches the web application's domain"
     ],
-    "correctAnswers": [
-      0,
-      2
-    ],
+    "correctAnswers": [0, 2],
     "domain": 1,
     "task": "1.1",
     "type": "multiple",
@@ -77,9 +53,7 @@
       "Use a composite primary key of customerId and orderId, then use a Scan operation with a filter expression on orderDate",
       "Use orderDate as the partition key and customerId as the sort key"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 1,
     "task": "1.3",
     "type": "single",
@@ -87,612 +61,487 @@
     "difficulty": "medium"
   },
   {
-    "stem": "A developer is building a Lambda function that must process messages from an SQS queue. Each message takes approximately 5 minutes to process. The messages must not be processed more than once. Which configuration should the developer use?",
+    "stem": "A company processes financial transactions through a message queue. Each transaction must be processed exactly once, and transactions from the same account must be processed in the order they were received. The processing takes approximately 5 minutes per transaction. Which SQS configuration meets these requirements?",
     "options": [
-      "Set the SQS queue's visibility timeout to at least 5 minutes and configure the Lambda function with a reserved concurrency of 1",
-      "Set the SQS queue's visibility timeout to at least 5 minutes and enable the Lambda event source mapping with a batch size of 1",
-      "Set the SQS queue's visibility timeout to 30 seconds and use Lambda Destinations to reprocess failed messages",
-      "Set the SQS queue's visibility timeout to at least 5 minutes and use a FIFO queue with deduplication enabled"
+      "Use a Standard queue with a visibility timeout of 5 minutes and enable long polling",
+      "Use a Standard queue with message deduplication IDs and a dead-letter queue",
+      "Use a FIFO queue with message group IDs set to the account ID, content-based deduplication enabled, and a visibility timeout of at least 5 minutes",
+      "Use a FIFO queue with a delay queue set to 5 minutes to space out processing"
     ],
-    "correctAnswers": [
-      3
-    ],
+    "correctAnswers": [2],
     "domain": 1,
     "task": "1.2",
     "type": "single",
-    "explanation": "To prevent duplicate processing, a FIFO queue with content-based deduplication should be used. The visibility timeout must be at least as long as the processing time (5 minutes) to prevent the message from becoming visible again while still being processed. FIFO queues with deduplication ensure exactly-once processing, which is the requirement.",
+    "explanation": "FIFO queues provide exactly-once processing through deduplication and maintain strict ordering within a message group. Using the account ID as the MessageGroupId ensures per-account ordering. Content-based deduplication prevents duplicate messages. The visibility timeout must be at least as long as the processing time (5 minutes) to prevent the message from becoming visible again during processing. Standard queues do not guarantee ordering or exactly-once delivery.",
     "difficulty": "hard"
   },
   {
-    "stem": "A developer is using AWS Step Functions to orchestrate a multi-step workflow. One of the steps calls a Lambda function that occasionally fails due to a transient downstream service error. What is the BEST way to handle these transient failures?",
+    "stem": "A developer is using AWS Step Functions to orchestrate a multi-step order fulfillment workflow. One of the steps calls a Lambda function that communicates with a third-party payment gateway that occasionally returns transient errors. What is the BEST way to handle these transient failures in the workflow?",
     "options": [
       "Add a Catch block to the Task state that retries the Lambda function invocation",
       "Add a Retry field to the Task state with exponential backoff for the specific error type",
-      "Implement retry logic inside the Lambda function code",
-      "Add a Choice state after the Task to check for errors and loop back"
+      "Implement retry logic inside the Lambda function code with a sleep timer",
+      "Add a Choice state after the Task to check for errors and loop back to the Task"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 1,
     "task": "1.1",
     "type": "single",
-    "explanation": "Step Functions supports a Retry field on Task states that allows configuring automatic retries with exponential backoff for specific error types. This is the recommended approach because it leverages the built-in orchestration capabilities of Step Functions rather than implementing custom retry logic in the Lambda function or using complex state machine patterns.",
+    "explanation": "Step Functions supports a Retry field on Task states that allows configuring automatic retries with exponential backoff for specific error types. This is the recommended approach because it leverages the built-in orchestration capabilities of Step Functions rather than implementing custom retry logic in the Lambda function or using complex state machine patterns. Catch is for handling unrecoverable errors, not retries.",
     "difficulty": "medium"
   },
   {
-    "stem": "A developer needs to ensure that a Lambda function processes each event exactly once, even when the same event is delivered multiple times. The function writes results to a DynamoDB table. How should the developer implement idempotency?",
+    "stem": "A developer is building an order processing system where each order event may be delivered multiple times by the upstream message broker. The Lambda function writes results to a DynamoDB table. The developer must ensure that processing the same order event multiple times does not create duplicate records. How should the developer implement this?",
     "options": [
-      "Enable Lambda reserved concurrency set to 1 so only one instance runs at a time",
-      "Use a DynamoDB conditional write with a unique event identifier to prevent duplicate processing",
+      "Enable Lambda reserved concurrency set to 1 so only one instance processes events at a time",
+      "Use a DynamoDB conditional write with a unique order event identifier to prevent duplicate processing",
       "Configure the Lambda function with a dead-letter queue to capture duplicate events",
       "Use Lambda Provisioned Concurrency to ensure consistent processing"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 1,
     "task": "1.2",
     "type": "single",
-    "explanation": "Idempotency can be achieved by using a DynamoDB conditional write (e.g., ConditionExpression with attribute_not_exists) with a unique event identifier. If the same event is delivered again, the conditional write will fail because the identifier already exists, preventing duplicate processing. This is a well-established idempotency pattern for Lambda functions.",
+    "explanation": "Idempotency can be achieved by using a DynamoDB conditional write (e.g., ConditionExpression with attribute_not_exists) with a unique event identifier. If the same event is delivered again, the conditional write will fail because the identifier already exists, preventing duplicate processing. This is a well-established idempotency pattern for Lambda functions. Reserved concurrency of 1 does not prevent duplicates from sequential deliveries.",
     "difficulty": "easy"
   },
   {
-    "stem": "A developer is building a real-time data analytics application. The application must ingest hundreds of thousands of records per second from multiple producers and allow multiple consumers to read the data independently. Which AWS service should the developer use?",
+    "stem": "A company is building a real-time clickstream analytics platform that must ingest hundreds of thousands of events per second from web and mobile clients. Multiple downstream consumers—including a real-time dashboard, a fraud detection service, and a data lake loader—need to read the same data independently. Which AWS service should the developer use for data ingestion?",
     "options": [
-      "Amazon SQS Standard queue",
-      "Amazon SNS with multiple subscriptions",
+      "Amazon SQS Standard queue with multiple consumers",
+      "Amazon SNS with SQS subscriptions for each consumer",
       "Amazon Kinesis Data Streams",
-      "Amazon EventBridge"
+      "Amazon EventBridge with multiple rules"
     ],
-    "correctAnswers": [
-      2
-    ],
+    "correctAnswers": [2],
     "domain": 1,
     "task": "1.1",
     "type": "single",
-    "explanation": "Amazon Kinesis Data Streams is designed for real-time data streaming at scale, supporting hundreds of thousands of records per second. Multiple consumers can independently read from the stream using enhanced fan-out. SQS does not support multiple independent consumers reading the same data, SNS does not retain data, and EventBridge is not designed for high-throughput data ingestion.",
+    "explanation": "Amazon Kinesis Data Streams is designed for real-time data streaming at scale, supporting hundreds of thousands of records per second. Multiple consumers can independently read from the stream using enhanced fan-out. SQS does not support multiple independent consumers reading the same data. SNS-SQS fan-out could work for decoupled consumers but is not optimized for high-throughput ordered stream processing. EventBridge is not designed for high-throughput data ingestion.",
     "difficulty": "hard"
   },
   {
-    "stem": "A developer is creating an API using Amazon API Gateway and AWS Lambda. The API must transform the incoming request before it reaches the Lambda function, removing certain headers and modifying the request body. Which integration type should the developer use?",
-    "options": [
-      "Lambda proxy integration with a request mapping template",
-      "Lambda custom (non-proxy) integration with a request mapping template using Velocity Template Language (VTL)",
-      "Lambda proxy integration with API Gateway request validators",
-      "Lambda custom (non-proxy) integration with a Lambda authorizer"
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 1,
-    "task": "1.1",
-    "type": "single",
-    "explanation": "Lambda custom (non-proxy) integration allows the use of mapping templates written in VTL to transform the request before it reaches Lambda and the response before it is sent to the client. Lambda proxy integration passes the entire request directly to Lambda without transformation, so it cannot be used to modify the request body or remove headers at the API Gateway level.",
-    "difficulty": "medium"
-  },
-  {
-    "stem": "A developer is designing a notification system that sends messages to multiple downstream services when an order is placed. The downstream services include an email service, an inventory service, and an analytics service. Each service needs to receive the same message. Which architecture pattern should the developer use?",
+    "stem": "A developer is designing a notification system that sends messages to multiple downstream services when an order is placed. The downstream services include an email service, an inventory service, and an analytics service. Each service needs to receive the same order message and process it independently at its own pace. Which architecture pattern should the developer use?",
     "options": [
       "Amazon SQS with multiple consumers polling the same queue",
       "Amazon SNS topic with SQS subscriptions for each downstream service (fan-out pattern)",
       "Amazon EventBridge with a single rule targeting all three services",
       "Direct Lambda invocations from the order service to each downstream service"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 1,
     "task": "1.1",
     "type": "single",
-    "explanation": "The SNS-SQS fan-out pattern is the recommended approach. Publishing to an SNS topic that has SQS subscriptions for each downstream service ensures all services receive the message independently. Each service processes at its own pace from its own queue. SQS alone does not support multiple consumers reading the same message, and direct invocations create tight coupling.",
+    "explanation": "The SNS-SQS fan-out pattern is the recommended approach. Publishing to an SNS topic that has SQS subscriptions for each downstream service ensures all services receive the message independently. Each service processes at its own pace from its own queue. SQS alone does not support multiple consumers reading the same message. Direct invocations create tight coupling and make the order service responsible for delivery guarantees.",
     "difficulty": "easy"
   },
   {
-    "stem": "A developer is writing a Lambda function that must make API calls to a third-party service. The third-party API key must be stored securely and rotated regularly. Which approach is MOST secure for managing this API key?",
-    "options": [
-      "Store the API key in a Lambda environment variable encrypted with AWS KMS",
-      "Store the API key in AWS Systems Manager Parameter Store as a SecureString parameter and retrieve it at runtime",
-      "Store the API key in AWS Secrets Manager with automatic rotation configured",
-      "Store the API key in a DynamoDB table with encryption at rest enabled"
-    ],
-    "correctAnswers": [
-      2
-    ],
-    "domain": 1,
-    "task": "1.2",
-    "type": "single",
-    "explanation": "AWS Secrets Manager is the most secure option because it supports automatic rotation of secrets, which is a requirement. While Parameter Store SecureString and KMS-encrypted environment variables provide encryption, they do not natively support automatic rotation. Secrets Manager is purpose-built for managing secrets with rotation capabilities.",
-    "difficulty": "medium"
-  },
-  {
-    "stem": "A developer needs to deploy a containerized application on AWS. The application consists of multiple microservices that need to communicate with each other. The team does not want to manage the underlying infrastructure. Which service combinations should the developer consider? (Choose 2)",
+    "stem": "A developer needs to deploy a containerized microservices application on AWS. The application consists of four services that communicate via service discovery. The team wants to minimize operational overhead and does not want to manage any underlying servers or clusters. Which approach should the developer use?",
     "options": [
       "Amazon ECS on EC2 with an Application Load Balancer",
       "Amazon ECS on AWS Fargate with AWS Cloud Map for service discovery",
-      "Amazon EKS on AWS Fargate with Kubernetes service discovery",
-      "Amazon EC2 instances with Docker Compose",
-      "AWS App Runner with VPC networking"
+      "Amazon EC2 instances with Docker Compose and a Network Load Balancer",
+      "Amazon EKS on EC2 with Kubernetes service discovery"
     ],
-    "correctAnswers": [
-      1,
-      2
-    ],
+    "correctAnswers": [1],
     "domain": 1,
     "task": "1.1",
-    "type": "multiple",
-    "explanation": "Both Amazon ECS on Fargate and Amazon EKS on Fargate are serverless container options that do not require managing the underlying EC2 infrastructure. ECS with Cloud Map and EKS with Kubernetes native service discovery both support microservice communication. ECS on EC2 and EKS on EC2 require managing instances. Docker Compose on EC2 is not a managed solution.",
+    "type": "single",
+    "explanation": "Amazon ECS on Fargate is a serverless container option that does not require managing the underlying EC2 infrastructure. AWS Cloud Map provides service discovery for ECS services on Fargate. ECS on EC2 and EKS on EC2 require managing EC2 instances. Docker Compose on EC2 is not a managed solution and requires server management.",
     "difficulty": "medium"
   },
   {
-    "stem": "A developer is building a GraphQL API using AWS AppSync. The API must retrieve data from both a DynamoDB table and a Lambda function. How should the developer configure the data sources and resolvers?",
-    "options": [
-      "Create a single DynamoDB data source and use VTL mapping templates to call Lambda from within the resolver",
-      "Create two data sources (one DynamoDB, one Lambda) and attach the appropriate resolver to each GraphQL field based on its data source",
-      "Create a single Lambda data source that queries DynamoDB and returns all data",
-      "Create a pipeline resolver that uses DynamoDB for one step and the Lambda data source for another step"
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 1,
-    "task": "1.1",
-    "type": "single",
-    "explanation": "AWS AppSync allows multiple data sources to be configured and resolvers to be attached to individual GraphQL fields. Each field can have its own resolver pointing to the appropriate data source. This provides clean separation of concerns. While pipeline resolvers exist, they are used when a single field needs to execute multiple sequential operations, not for routing different fields to different data sources.",
-    "difficulty": "medium"
-  },
-  {
-    "stem": "A developer is using the AWS SDK for JavaScript to list all objects in an S3 bucket that contains over 10,000 objects. The listObjectsV2 API call only returns up to 1,000 objects per request. Which approach should the developer use to retrieve all objects?",
-    "options": [
-      "Increase the MaxKeys parameter to 10,000 to retrieve all objects in a single request",
-      "Use the IsTruncated flag and ContinuationToken from the response to make subsequent requests until all objects are retrieved",
-      "Use the S3 Inventory feature to get a complete list of objects",
-      "Switch to the listObjects (v1) API which does not have pagination limits"
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 1,
-    "task": "1.1",
-    "type": "single",
-    "explanation": "The listObjectsV2 API returns up to 1,000 objects per request (this is the maximum, regardless of MaxKeys). When the response IsTruncated is true, the developer must use the NextContinuationToken value as the ContinuationToken in the next request. This process continues until IsTruncated is false.",
-    "difficulty": "hard"
-  },
-  {
-    "stem": "A developer is configuring a Lambda function that is triggered by an API Gateway REST API. The function must return a response within 3 seconds to avoid timeouts. The function calls a downstream service that sometimes takes up to 10 seconds to respond. What should the developer do to handle this scenario? (Choose 2)",
-    "options": [
-      "Increase the API Gateway timeout to 30 seconds",
-      "Implement an asynchronous pattern: accept the request immediately, process in the background, and provide a status endpoint for the client to poll",
-      "Cache frequently requested responses using API Gateway caching",
-      "Increase the Lambda function memory to reduce execution time",
-      "Use Lambda Provisioned Concurrency to eliminate cold starts"
-    ],
-    "correctAnswers": [
-      1,
-      2
-    ],
-    "domain": 1,
-    "task": "1.2",
-    "type": "multiple",
-    "explanation": "An asynchronous pattern avoids the timeout by returning immediately with an accepted status and processing in the background. The client then polls a status endpoint. API Gateway caching can eliminate the downstream call entirely for repeated requests, returning cached responses within the timeout. API Gateway has a maximum timeout of 29 seconds, but this doesn't solve the user experience issue of slow responses.",
-    "difficulty": "hard"
-  },
-  {
-    "stem": "A developer is writing a Lambda function that writes items to a DynamoDB table using the BatchWriteItem API. Some items in the batch occasionally fail to write. How should the developer handle unprocessed items?",
-    "options": [
-      "Increase the write capacity units on the DynamoDB table",
-      "Check the UnprocessedItems in the response and retry them with exponential backoff",
-      "Switch to using PutItem for each item individually",
-      "Enable DynamoDB auto-scaling to handle the load"
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 1,
-    "task": "1.3",
-    "type": "single",
-    "explanation": "BatchWriteItem may return unprocessed items due to throttling or other transient issues. The developer should check the UnprocessedItems field in the response and retry those items using exponential backoff. This is a standard DynamoDB best practice documented by AWS. Simply increasing capacity or enabling auto-scaling does not handle the immediate unprocessed items in the current response.",
-    "difficulty": "medium"
-  },
-  {
-    "stem": "A developer is implementing an event-driven architecture using Amazon EventBridge. A Lambda function must be triggered whenever an EC2 instance changes state to 'stopped'. How should the developer configure this?",
-    "options": [
-      "Create a CloudWatch alarm for EC2 StatusCheckFailed and set the alarm action to invoke the Lambda function",
-      "Create an EventBridge rule with an event pattern matching the EC2 Instance State-change Notification event with the 'stopped' state, and set the Lambda function as the target",
-      "Configure a VPC flow log that filters for stopped instances and sends events to Lambda",
-      "Create an SNS topic subscribed to EC2 lifecycle events and configure Lambda as a subscriber"
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 1,
-    "task": "1.1",
-    "type": "single",
-    "explanation": "EventBridge natively receives EC2 state change events. Creating a rule with an event pattern that matches the EC2 Instance State-change Notification event source (aws.ec2) and filtering for the 'stopped' state is the correct approach. The Lambda function is configured as the rule's target.",
-    "difficulty": "easy"
-  },
-  {
-    "stem": "A developer is building a Lambda function that processes records from a DynamoDB Stream. The function must process records in order and handle failures gracefully without blocking the entire stream. Which configuration should the developer use? (Choose 2)",
-    "options": [
-      "Configure the event source mapping with a bisect batch on function error setting enabled",
-      "Set the maximum retry attempts on the event source mapping to limit retries",
-      "Use a standard SQS queue instead of DynamoDB Streams for processing",
-      "Configure the Lambda function with a maximum concurrency of 1",
-      "Disable the event source mapping when errors occur and re-enable it manually"
-    ],
-    "correctAnswers": [
-      0,
-      1
-    ],
-    "domain": 1,
-    "task": "1.2",
-    "type": "multiple",
-    "explanation": "Bisect batch on function error splits a failing batch into two smaller batches to isolate the problematic record. Setting maximum retry attempts prevents infinite retries that would block stream processing. Together, these settings enable graceful error handling without blocking the entire shard. A destination for failed records (such as an SQS dead-letter queue) can also be configured for failed events.",
-    "difficulty": "hard"
-  },
-  {
-    "stem": "A developer is using Amazon S3 to store objects and needs to ensure that an object upload is successful only if the object does not already exist. Which approach should the developer use?",
-    "options": [
-      "Use the S3 HeadObject API to check if the object exists before uploading",
-      "Use S3 Object Lock in governance mode to prevent overwrites",
-      "Use a conditional write with the If-None-Match header set to '*' in the PutObject request",
-      "Enable S3 Versioning and check the version ID after the upload"
-    ],
-    "correctAnswers": [
-      2
-    ],
-    "domain": 1,
-    "task": "1.3",
-    "type": "single",
-    "explanation": "S3 supports conditional writes using the If-None-Match header. Setting it to '*' means the write will succeed only if no object with that key exists. This is an atomic operation, unlike the check-then-upload approach which has a race condition. S3 Object Lock prevents deletion, not creation, and versioning does not prevent overwrites.",
-    "difficulty": "hard"
-  },
-  {
-    "stem": "A developer is building a Lambda function that must access a relational database in a private subnet within a VPC. The function also needs to call the S3 API. After configuring the Lambda function to run inside the VPC, the S3 API calls are timing out. What should the developer do to resolve this?",
+    "stem": "A developer is building a Lambda function that must access a relational database in a private subnet within a VPC. The function also needs to call the S3 API to store processed results. After configuring the Lambda function to run inside the VPC, the S3 API calls begin timing out. What should the developer do to resolve this?",
     "options": [
       "Increase the Lambda function timeout to allow more time for the S3 API call",
-      "Add a NAT Gateway to the VPC or create an S3 VPC Gateway Endpoint",
+      "Add a NAT Gateway to the VPC or create an S3 VPC Gateway Endpoint to enable S3 access",
       "Move the Lambda function out of the VPC and use VPC Peering to access the database",
-      "Configure the Lambda function's security group to allow outbound HTTPS traffic"
+      "Configure the Lambda function's security group to allow outbound HTTPS traffic on port 443"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 1,
     "task": "1.2",
     "type": "single",
-    "explanation": "When a Lambda function runs inside a VPC, it loses direct internet access. To access S3, the function needs either a NAT Gateway (to route traffic to the internet) or an S3 VPC Gateway Endpoint (which provides private connectivity to S3 without traversing the internet). The VPC Gateway Endpoint is preferred as it is free and keeps traffic within the AWS network.",
+    "explanation": "When a Lambda function runs inside a VPC, it loses direct internet access. To access S3, the function needs either a NAT Gateway (to route traffic to the internet) or an S3 VPC Gateway Endpoint (which provides private connectivity to S3 without traversing the internet). The VPC Gateway Endpoint is preferred as it is free and keeps traffic within the AWS network. Security groups by default allow all outbound traffic, so that is not the issue.",
     "difficulty": "medium"
   },
   {
-    "stem": "A developer is using Amazon SQS to decouple two microservices. Messages are being consumed successfully, but occasionally a message causes the consumer to crash. The developer wants to isolate problematic messages after a set number of processing attempts. What should the developer configure?",
+    "stem": "A developer is using Amazon SQS to decouple a web tier from a processing tier. Occasionally, a malformed message causes the processing application to crash. The developer wants to automatically isolate problematic messages after three failed processing attempts so they can be investigated later without blocking the queue. What should the developer configure?",
     "options": [
       "Enable message deduplication on the SQS queue",
-      "Configure a dead-letter queue (DLQ) with a redrive policy specifying the maximum receive count",
+      "Configure a dead-letter queue (DLQ) with a redrive policy specifying a maximum receive count of 3",
       "Increase the message retention period to allow more processing time",
-      "Enable long polling on the SQS queue"
+      "Enable long polling with a wait time of 20 seconds"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 1,
     "task": "1.1",
     "type": "single",
-    "explanation": "A dead-letter queue (DLQ) with a redrive policy is the correct approach. The redrive policy specifies the maxReceiveCount, which defines how many times a message can be received before it is moved to the DLQ. This isolates problematic messages so they do not block processing of other messages and allows for later investigation.",
-    "difficulty": "hard"
-  },
-  {
-    "stem": "A developer needs to implement a caching layer for a DynamoDB table to reduce read latency and cost. The application requires microsecond read latency for cached items. Which AWS service should the developer use?",
-    "options": [
-      "Amazon ElastiCache for Redis",
-      "Amazon DynamoDB Accelerator (DAX)",
-      "Amazon CloudFront",
-      "API Gateway caching"
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 1,
-    "task": "1.3",
-    "type": "single",
-    "explanation": "DynamoDB Accelerator (DAX) is an in-memory caching service purpose-built for DynamoDB. It provides microsecond read latency and requires minimal code changes since it is API-compatible with DynamoDB. ElastiCache could work but requires more code changes and is not specifically optimized for DynamoDB access patterns.",
+    "explanation": "A dead-letter queue (DLQ) with a redrive policy is the correct approach. The redrive policy specifies the maxReceiveCount (3 in this case), which defines how many times a message can be received before it is moved to the DLQ. This isolates problematic messages so they do not block processing of other messages and allows for later investigation.",
     "difficulty": "easy"
   },
   {
-    "stem": "A developer is implementing a Lambda function that receives events from multiple sources, including S3, SQS, and API Gateway. The function must handle each event source differently. What is the BEST practice for structuring the Lambda handler code?",
+    "stem": "A developer is building a Lambda function that must connect to an Amazon RDS PostgreSQL database. During load testing, the function creates too many database connections, exhausting the database's connection limit and causing failures. Which actions should the developer take to address this issue? (Choose 2)",
     "options": [
-      "Deploy three separate Lambda functions, one for each event source",
-      "Use the event object structure to determine the source and route to the appropriate handler logic within the function",
-      "Use Lambda Layers to separate the handler logic for each event source",
-      "Use environment variables to specify which event source the function should handle"
-    ],
-    "correctAnswers": [
-      0
-    ],
-    "domain": 1,
-    "task": "1.2",
-    "type": "single",
-    "explanation": "The AWS best practice is to deploy separate Lambda functions for each event source, following the single-responsibility principle. Each function has its own configuration (timeout, memory, IAM role) optimized for its specific trigger. This makes functions easier to debug, test, and maintain. While parsing the event object can work, it creates unnecessary complexity and makes it harder to optimize and troubleshoot.",
-    "difficulty": "medium"
-  },
-  {
-    "stem": "A developer is configuring an API Gateway REST API with a Lambda authorizer to authenticate requests using JWT tokens. The authorizer must cache authorization decisions for 5 minutes to reduce Lambda invocations. How should the developer configure this?",
-    "options": [
-      "Configure the Lambda authorizer with an authorization caching TTL of 300 seconds and use the Authorization header as the identity source",
-      "Implement caching logic within the Lambda authorizer function using a DynamoDB table",
-      "Enable API Gateway stage-level caching with a 5-minute TTL",
-      "Use Amazon CloudFront caching in front of the API Gateway"
-    ],
-    "correctAnswers": [
-      0
-    ],
-    "domain": 1,
-    "task": "1.1",
-    "type": "single",
-    "explanation": "API Gateway Lambda authorizers support built-in authorization caching. Setting the TTL to 300 seconds (5 minutes) and specifying the identity source (the Authorization header) means API Gateway will cache the authorizer's response for that token, reducing Lambda invocations. This is a built-in feature that does not require custom caching logic.",
-    "difficulty": "medium"
-  },
-  {
-    "stem": "A developer is building a Lambda function that processes large files from S3. The files are up to 500 MB in size. The function reads the file, transforms the data, and writes the output to another S3 bucket. The developer is running out of memory and encountering timeouts. Which approach should the developer use? (Choose 2)",
-    "options": [
-      "Increase the Lambda function memory to the maximum (10,240 MB) and set the timeout to 15 minutes",
-      "Use S3 Select to retrieve only the necessary data from the file instead of downloading the entire file",
-      "Stream the file data using the S3 GetObject API with range requests to process the file in chunks",
-      "Move the processing logic to an EC2 instance with sufficient memory",
-      "Store the file in EFS and mount it to the Lambda function for direct file access"
-    ],
-    "correctAnswers": [
-      1,
-      2
-    ],
-    "domain": 1,
-    "task": "1.2",
-    "type": "multiple",
-    "explanation": "S3 Select allows querying a subset of data from an object, reducing the amount of data transferred and processed. Streaming with range requests processes the file in manageable chunks rather than loading it entirely into memory. Both approaches reduce memory usage and processing time. Simply increasing memory to the max is a brute-force approach and may still not be sufficient for 500 MB files with transformation overhead.",
-    "difficulty": "hard"
-  },
-  {
-    "stem": "A developer is using the AWS SDK to interact with multiple AWS services. The developer notices that some API calls are failing with AccessDeniedException errors. The code is running on an EC2 instance with an attached IAM instance profile. What should the developer check first?",
-    "options": [
-      "Verify that the AWS SDK is using the latest version",
-      "Check that the IAM role attached to the instance profile has the necessary permissions for the failing API calls",
-      "Verify that the EC2 instance's security group allows outbound HTTPS traffic",
-      "Check that the AWS SDK is configured with the correct region"
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 1,
-    "task": "1.1",
-    "type": "single",
-    "explanation": "AccessDeniedException indicates an IAM permissions issue. The first thing to check is the IAM role attached to the EC2 instance profile to ensure it has the necessary permissions (actions and resources) for the failing API calls. Security group issues would result in connection timeouts, not access denied errors. Region misconfiguration would result in resource not found errors.",
-    "difficulty": "easy"
-  },
-  {
-    "stem": "A developer needs to send a message to an SQS FIFO queue. The message must be part of a specific message group and must be deduplicated based on the message content. Which parameters must the developer include in the SendMessage request? (Choose 2)",
-    "options": [
-      "MessageGroupId to specify the message group",
-      "DelaySeconds to ensure ordered delivery",
-      "MessageDeduplicationId or enable content-based deduplication on the queue",
-      "ReceiptHandle to track the message",
-      "MessageAttribute with a unique identifier"
-    ],
-    "correctAnswers": [
-      0,
-      2
-    ],
-    "domain": 1,
-    "task": "1.1",
-    "type": "multiple",
-    "explanation": "FIFO queues require a MessageGroupId to group related messages and ensure ordering within the group. For deduplication, the developer must either provide a MessageDeduplicationId or enable content-based deduplication on the queue (which uses a SHA-256 hash of the message body). DelaySeconds, ReceiptHandle, and MessageAttribute are not related to FIFO ordering or deduplication.",
-    "difficulty": "medium"
-  },
-  {
-    "stem": "A developer is building a serverless application using AWS SAM (Serverless Application Model). The developer wants to define a Lambda function with an API Gateway trigger in the SAM template. Which resource type and event property should be used?",
-    "options": [
-      "AWS::Lambda::Function with an AWS::ApiGateway::RestApi resource",
-      "AWS::Serverless::Function with an Api event in the Events property",
-      "AWS::Serverless::Api with a Lambda integration defined in the DefinitionBody",
-      "AWS::Serverless::Function with an HttpApi event and a separate AWS::Serverless::HttpApi resource"
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 1,
-    "task": "1.1",
-    "type": "single",
-    "explanation": "In AWS SAM, the AWS::Serverless::Function resource type with an Api event in the Events property is the simplest way to define a Lambda function with an API Gateway REST API trigger. SAM automatically creates the API Gateway resources. This is one of the key benefits of SAM over raw CloudFormation for serverless applications.",
-    "difficulty": "easy"
-  },
-  {
-    "stem": "A developer is querying a DynamoDB table using a global secondary index (GSI). The query returns items but is missing some attributes. What is the most likely cause?",
-    "options": [
-      "The IAM role does not have permission to read all attributes",
-      "The GSI is configured with projected attributes that do not include all table attributes, and the missing attributes are not projected",
-      "The query is using eventually consistent reads, and the attributes have not yet propagated",
-      "The DynamoDB table has reached its provisioned throughput limit"
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 1,
-    "task": "1.3",
-    "type": "single",
-    "explanation": "When a GSI is created, the developer specifies which attributes to project into the index (KEYS_ONLY, INCLUDE specific attributes, or ALL). If the GSI uses KEYS_ONLY or INCLUDE, attributes not projected into the index will not be returned when querying the GSI. To retrieve all attributes, the projection type must be ALL, or the application must fetch the full item from the base table.",
-    "difficulty": "medium"
-  },
-  {
-    "stem": "A developer is implementing error handling for an AWS SDK call in a production application. The SDK returns a 503 Service Unavailable error. How should the developer handle this error?",
-    "options": [
-      "Log the error and terminate the application since the service is unavailable",
-      "Retry the request immediately without any delay",
-      "Implement exponential backoff with jitter before retrying the request",
-      "Switch to a different AWS Region and retry the request"
-    ],
-    "correctAnswers": [
-      2
-    ],
-    "domain": 1,
-    "task": "1.1",
-    "type": "single",
-    "explanation": "A 503 error is a transient error indicating the service is temporarily unavailable. The AWS best practice is to implement exponential backoff with jitter (randomized delay) before retrying. This prevents thundering herd problems where many clients retry simultaneously. The AWS SDK includes built-in retry mechanisms, but developers should be aware of this pattern for custom retry logic.",
-    "difficulty": "easy"
-  },
-  {
-    "stem": "A developer is using Amazon Kinesis Data Streams to process clickstream data. The stream has 4 shards. The developer needs to ensure that all click events from the same user session are processed by the same consumer. How should the developer publish the events?",
-    "options": [
-      "Use a random partition key for even distribution across shards",
-      "Use the user session ID as the partition key when putting records",
-      "Use the explicit hash key to direct all records to a single shard",
-      "Enable enhanced fan-out on the stream"
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 1,
-    "task": "1.1",
-    "type": "single",
-    "explanation": "Kinesis uses the partition key to determine which shard receives a record (via MD5 hash). Using the user session ID as the partition key ensures all events for the same session go to the same shard and are processed by the same consumer in order. Random partition keys would distribute session events across different shards.",
-    "difficulty": "medium"
-  },
-  {
-    "stem": "A developer is configuring a Lambda function that will be invoked asynchronously by SNS. The developer wants to capture failed invocations for later analysis. Which configuration should be used?",
-    "options": [
-      "Configure a Lambda dead-letter queue (DLQ) on the function to capture failed events",
-      "Configure an SNS dead-letter queue on the subscription",
-      "Enable CloudWatch Logs Insights to automatically capture failures",
-      "Configure Lambda Destinations with an on-failure destination"
-    ],
-    "correctAnswers": [
-      3
-    ],
-    "domain": 1,
-    "task": "1.2",
-    "type": "single",
-    "explanation": "Lambda Destinations is the recommended approach for handling asynchronous invocation results. An on-failure destination can be configured to send failed event details (including the event payload, error, and stack trace) to SQS, SNS, Lambda, or EventBridge. While DLQ also works, Lambda Destinations provides richer failure information and is the newer, preferred approach.",
-    "difficulty": "medium"
-  },
-  {
-    "stem": "A developer is creating a DynamoDB table and must choose between provisioned and on-demand capacity modes. The application has unpredictable traffic patterns with large spikes during promotional events. Which capacity mode should the developer choose and why?",
-    "options": [
-      "Provisioned mode with auto-scaling because it is always more cost-effective",
-      "On-demand mode because it automatically scales to handle unpredictable traffic spikes without capacity planning",
-      "Provisioned mode with a high base capacity to handle peak traffic",
-      "On-demand mode because it provides faster read and write performance than provisioned mode"
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 1,
-    "task": "1.3",
-    "type": "single",
-    "explanation": "On-demand capacity mode is ideal for unpredictable workloads with large traffic spikes. It automatically scales instantly to accommodate any level of traffic without requiring capacity planning. Provisioned mode with auto-scaling has a delay in scaling and may not react quickly enough for sudden large spikes. On-demand mode does not provide better performance; it provides better scaling flexibility.",
-    "difficulty": "easy"
-  },
-  {
-    "stem": "A developer must update an item in a DynamoDB table only if a specific condition is met. The item should be updated only if the 'status' attribute equals 'pending'. Which DynamoDB feature should the developer use?",
-    "options": [
-      "Use a FilterExpression in the UpdateItem request",
-      "Use a ConditionExpression in the UpdateItem request that checks if status equals 'pending'",
-      "Use a KeyConditionExpression to filter items with status 'pending'",
-      "Query the item first, check the status in application code, then update if pending"
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 1,
-    "task": "1.3",
-    "type": "single",
-    "explanation": "ConditionExpression in the UpdateItem request is an atomic operation that checks the condition and performs the update in a single request. FilterExpression is used with Query and Scan, not with UpdateItem. KeyConditionExpression is used with Query operations on key attributes. Checking in application code creates a race condition between the read and write.",
-    "difficulty": "medium"
-  },
-  {
-    "stem": "A developer is building a Lambda function that must connect to an Amazon RDS MySQL database. The function experiences connection exhaustion under high concurrency. What is the recommended solution?",
-    "options": [
-      "Increase the max_connections parameter on the RDS instance",
-      "Use Amazon RDS Proxy to manage database connection pooling",
-      "Reduce the Lambda function's reserved concurrency to limit the number of connections",
-      "Open and close the database connection inside the handler function for each invocation"
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 1,
-    "task": "1.2",
-    "type": "single",
-    "explanation": "Amazon RDS Proxy sits between Lambda and RDS, managing a pool of database connections. It allows many Lambda functions to share a smaller number of database connections, solving the connection exhaustion problem. Opening and closing connections per invocation adds latency and does not solve concurrency issues. Reducing reserved concurrency limits the function's ability to scale.",
-    "difficulty": "medium"
-  },
-  {
-    "stem": "A developer is building a Lambda function that must connect to an Amazon RDS MySQL database. The function experiences connection exhaustion under high concurrency. Which actions should the developer take to address this issue? (Choose 2)",
-    "options": [
-      "Increase the max_connections parameter on the RDS instance",
-      "Use Amazon RDS Proxy to manage database connection pooling",
+      "Increase the max_connections parameter on the RDS instance to its maximum value",
+      "Use Amazon RDS Proxy to manage database connection pooling between Lambda and RDS",
       "Initialize the database connection outside the handler function to enable connection reuse across warm invocations",
       "Open and close the database connection inside the handler function for each invocation",
       "Set the Lambda function timeout to match the database connection timeout"
     ],
-    "correctAnswers": [
-      1,
-      2
-    ],
+    "correctAnswers": [1, 2],
     "domain": 1,
     "task": "1.1",
     "type": "multiple",
-    "explanation": "Amazon RDS Proxy manages a connection pool between Lambda and RDS, solving connection exhaustion by allowing many Lambda instances to share fewer database connections. Initializing the connection outside the handler enables connection reuse when the Lambda execution environment is reused (warm starts), reducing the total number of connections. Opening/closing per invocation adds latency without solving concurrency issues.",
+    "explanation": "Amazon RDS Proxy manages a connection pool between Lambda and RDS, solving connection exhaustion by allowing many Lambda instances to share fewer database connections. Initializing the connection outside the handler enables connection reuse when the Lambda execution environment is reused (warm starts), reducing the total number of connections. Opening/closing per invocation adds latency without solving concurrency issues. Simply increasing max_connections does not solve the fundamental problem of Lambda's unbounded concurrency.",
     "difficulty": "hard"
   },
   {
-    "stem": "A developer is working with the AWS SDK and needs to handle different types of errors returned by API calls. Which of the following are retryable errors that the SDK should automatically retry? (Choose 2)",
+    "stem": "A developer is implementing an event-driven architecture using Amazon EventBridge. A compliance Lambda function must be triggered whenever an EC2 instance in the production account is stopped or terminated. How should the developer configure this?",
     "options": [
-      "400 Bad Request - ValidationException",
-      "429 Too Many Requests - ThrottlingException",
-      "403 Forbidden - AccessDeniedException",
-      "500 Internal Server Error",
-      "404 Not Found - ResourceNotFoundException"
+      "Create a CloudWatch alarm for EC2 StatusCheckFailed and set the alarm action to invoke the Lambda function",
+      "Create an EventBridge rule with an event pattern matching EC2 Instance State-change Notification events for 'stopped' and 'terminated' states, and set the Lambda function as the target",
+      "Configure a VPC flow log that filters for stopped instances and sends events to Lambda",
+      "Create an SNS topic subscribed to EC2 lifecycle events and configure Lambda as a subscriber"
     ],
-    "correctAnswers": [
-      1,
-      3
-    ],
+    "correctAnswers": [1],
     "domain": 1,
     "task": "1.1",
+    "type": "single",
+    "explanation": "EventBridge natively receives EC2 state change events. Creating a rule with an event pattern that matches the EC2 Instance State-change Notification event source (aws.ec2) and filtering for the 'stopped' and 'terminated' states is the correct approach. The Lambda function is configured as the rule's target. StatusCheckFailed alarms detect instance health issues, not state changes.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is building a Lambda function that processes records from a DynamoDB Stream. The function must process records in order within each partition key and handle failures gracefully without blocking the entire stream. Which configuration should the developer use? (Choose 2)",
+    "options": [
+      "Configure the event source mapping with bisect batch on function error enabled",
+      "Set the maximum retry attempts on the event source mapping to limit retries before sending to a failure destination",
+      "Use a standard SQS queue instead of DynamoDB Streams for processing",
+      "Configure the Lambda function with a maximum concurrency of 1",
+      "Disable the event source mapping when errors occur and re-enable it manually"
+    ],
+    "correctAnswers": [0, 1],
+    "domain": 1,
+    "task": "1.2",
     "type": "multiple",
-    "explanation": "429 ThrottlingException and 500 Internal Server Error are transient errors that should be retried. The AWS SDK automatically retries these with exponential backoff. 400 ValidationException indicates a client error that retrying won't fix. 403 AccessDeniedException indicates a permissions issue. 404 ResourceNotFoundException indicates the resource does not exist. None of these client errors will resolve on retry.",
+    "explanation": "Bisect batch on function error splits a failing batch into two smaller batches to isolate the problematic record. Setting maximum retry attempts prevents infinite retries that would block stream processing. Together, these settings enable graceful error handling without blocking the entire shard. A destination for failed records (such as an SQS dead-letter queue) can also be configured for events that exceed the retry limit.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer is configuring a Lambda function that is triggered by an API Gateway REST API. The function calls a downstream payment service that sometimes takes up to 25 seconds to respond. The default API Gateway timeout is 29 seconds. During peak times, users experience timeouts and poor responsiveness. What should the developer do to improve the user experience? (Choose 2)",
+    "options": [
+      "Increase the API Gateway timeout to 60 seconds",
+      "Implement an asynchronous pattern: accept the request immediately, process the payment in the background, and provide a status endpoint for the client to poll",
+      "Cache frequently requested payment results using API Gateway response caching",
+      "Increase the Lambda function memory to reduce execution time",
+      "Use Lambda Provisioned Concurrency to eliminate cold starts"
+    ],
+    "correctAnswers": [1, 2],
+    "domain": 1,
+    "task": "1.2",
+    "type": "multiple",
+    "explanation": "An asynchronous pattern avoids the timeout problem by returning immediately with an accepted status and processing the payment in the background. The client then polls a status endpoint. API Gateway caching can eliminate the downstream call entirely for repeated requests (e.g., status checks). API Gateway has a maximum timeout of 29 seconds and cannot be increased to 60. While Provisioned Concurrency reduces cold starts, it does not address the downstream service latency.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer is configuring a Lambda function that processes asynchronous events from SNS. The developer wants failed invocations to be routed to an SQS queue for later analysis, including the original event payload, error details, and stack trace. Which configuration provides the MOST complete failure information?",
+    "options": [
+      "Configure a Dead Letter Queue (DLQ) on the Lambda function with an SQS queue",
+      "Configure an SNS dead-letter queue on the subscription",
+      "Enable CloudWatch Logs Insights to automatically capture failures",
+      "Configure Lambda Destinations with an on-failure destination pointing to the SQS queue"
+    ],
+    "correctAnswers": [3],
+    "domain": 1,
+    "task": "1.2",
+    "type": "single",
+    "explanation": "Lambda Destinations is the recommended approach for handling asynchronous invocation results. An on-failure destination sends richer failure information than a DLQ, including the original event payload, error message, stack trace, and request context. While a DLQ also captures failed events, it only includes the original event payload without the error details. Lambda Destinations is the newer, preferred approach.",
     "difficulty": "medium"
   },
   {
-    "stem": "A developer needs to upload a 6 GB file to Amazon S3. The developer is using the AWS SDK's PutObject API, but the upload fails. What should the developer do to successfully upload the file?",
+    "stem": "A developer needs to update an item in a DynamoDB table only if it has not been modified by another process since it was last read. The developer reads the item, modifies it in application code, and writes it back. How should the developer prevent lost updates from concurrent modifications?",
     "options": [
-      "Increase the SDK's HTTP timeout configuration",
-      "Use the S3 multipart upload API to upload the file in parts",
-      "Compress the file to reduce it below the 5 GB PutObject limit",
-      "Enable S3 Transfer Acceleration and retry the PutObject call"
+      "Use a FilterExpression in the UpdateItem request to check the last modified timestamp",
+      "Use a ConditionExpression in the UpdateItem request with a version number attribute that must match the value read earlier",
+      "Use a KeyConditionExpression to lock the item during the update",
+      "Enable DynamoDB Streams to detect and resolve conflicting writes"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 1,
     "task": "1.3",
     "type": "single",
-    "explanation": "The PutObject API has a maximum object size of 5 GB. For files larger than 5 GB, multipart upload is required. Multipart upload divides the file into parts (minimum 5 MB each), uploads them independently (potentially in parallel), and then completes the upload by assembling the parts. AWS recommends using multipart upload for any file over 100 MB.",
-    "difficulty": "hard"
+    "explanation": "Optimistic locking with a version number is the standard pattern for preventing lost updates. The ConditionExpression checks that the version attribute still matches the value read earlier. If another process modified the item (incrementing the version), the condition fails and the update is rejected. FilterExpression is for Query/Scan, not writes. KeyConditionExpression is for Query operations. DynamoDB Streams detect changes after they occur, not prevent conflicts.",
+    "difficulty": "medium"
   },
   {
-    "stem": "A developer is building an application that uses DynamoDB transactions to ensure atomic updates across multiple items. The developer needs to update an item in Table A and insert an item in Table B as a single atomic operation. Which API should the developer use?",
+    "stem": "A developer is querying a DynamoDB table using a global secondary index (GSI). The query returns items but is missing some attributes that exist on the base table. What is the most likely cause?",
+    "options": [
+      "The IAM role does not have permission to read all attributes from the GSI",
+      "The GSI is configured with a projection that does not include all table attributes, and the missing attributes were not projected",
+      "The query is using eventually consistent reads, and the attributes have not yet propagated to the GSI",
+      "The DynamoDB table has reached its provisioned read throughput limit"
+    ],
+    "correctAnswers": [1],
+    "domain": 1,
+    "task": "1.3",
+    "type": "single",
+    "explanation": "When a GSI is created, the developer specifies which attributes to project into the index (KEYS_ONLY, INCLUDE specific attributes, or ALL). If the GSI uses KEYS_ONLY or INCLUDE, attributes not projected into the index will not be returned when querying the GSI. To retrieve all attributes, the projection type must be ALL, or the application must perform a follow-up GetItem on the base table using the primary key.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is building a DynamoDB table to store user session data. The table uses userId as the partition key. During peak hours, a small number of highly active users generate a disproportionate number of reads, causing hot partition throttling even though the overall table capacity is not exhausted. Which solution BEST addresses this issue?",
+    "options": [
+      "Increase the table's provisioned read capacity units proportionally",
+      "Add a DynamoDB Accelerator (DAX) cluster in front of the table to absorb repeated reads for popular keys",
+      "Change the partition key to a random UUID to distribute traffic evenly",
+      "Create a GSI with a different partition key to offload reads"
+    ],
+    "correctAnswers": [1],
+    "domain": 1,
+    "task": "1.3",
+    "type": "single",
+    "explanation": "This is a classic hot partition problem where a small number of partition keys receive disproportionate traffic. DAX is the best solution because it provides an in-memory cache that absorbs repeated reads for popular items, reducing load on the underlying DynamoDB partitions. Simply increasing RCUs does not help because capacity is distributed across partitions—the hot partitions remain hot. Changing the partition key to a random UUID would break the access pattern of querying by userId.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is using Amazon Kinesis Data Streams to process clickstream data. The stream has 4 shards. The developer needs to ensure that all click events from the same user session are processed by the same consumer in order. How should the developer publish the events?",
+    "options": [
+      "Use a random partition key for even distribution across shards",
+      "Use the user session ID as the partition key when putting records into the stream",
+      "Use the explicit hash key to direct all records to a single shard",
+      "Enable enhanced fan-out on the stream"
+    ],
+    "correctAnswers": [1],
+    "domain": 1,
+    "task": "1.1",
+    "type": "single",
+    "explanation": "Kinesis uses the partition key to determine which shard receives a record (via MD5 hash). Using the user session ID as the partition key ensures all events for the same session go to the same shard and are processed by the same consumer in order. Random partition keys would distribute session events across different shards, breaking ordering.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is creating a DynamoDB table and must choose a capacity mode. The application serves a mobile game that has unpredictable traffic patterns—quiet during weekdays and massive spikes during weekend events and holidays. The team does not want to perform any capacity planning. Which capacity mode should the developer choose?",
+    "options": [
+      "Provisioned mode with auto-scaling because it is always more cost-effective than on-demand",
+      "On-demand mode because it automatically scales to handle unpredictable traffic spikes without capacity planning",
+      "Provisioned mode with a high base capacity to handle the peak weekend traffic at all times",
+      "On-demand mode because it provides faster read and write performance than provisioned mode"
+    ],
+    "correctAnswers": [1],
+    "domain": 1,
+    "task": "1.3",
+    "type": "single",
+    "explanation": "On-demand capacity mode is ideal for unpredictable workloads with large traffic spikes. It automatically scales instantly to accommodate any level of traffic without requiring capacity planning. Provisioned mode with auto-scaling has a delay in scaling and may not react quickly enough for sudden large spikes. On-demand does not provide better performance—it provides better scaling flexibility. Provisioning for peak would be wasteful during quiet weekdays.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is building an application that uses DynamoDB transactions to ensure that creating an order and decrementing inventory happen atomically across two tables. If either operation fails, neither should be applied. Which API should the developer use?",
     "options": [
       "Use BatchWriteItem with items for both tables",
-      "Use TransactWriteItems with an Update operation for Table A and a Put operation for Table B",
-      "Use PutItem for Table B inside a try-catch block that updates Table A first and rolls back on failure",
-      "Use UpdateItem with a ConditionExpression that references Table B"
+      "Use TransactWriteItems with a Put operation on the orders table and an Update operation on the inventory table",
+      "Use PutItem for the order inside a try-catch block that updates inventory first and manually rolls back on failure",
+      "Use UpdateItem with a ConditionExpression that references the inventory table"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 1,
     "task": "1.3",
     "type": "single",
-    "explanation": "TransactWriteItems provides ACID transactions across multiple items and tables. It ensures that all operations either succeed or fail together as an atomic unit. BatchWriteItem does not provide transactional guarantees. Manual try-catch with rollback logic is error-prone and not truly atomic. ConditionExpression cannot reference other tables.",
+    "explanation": "TransactWriteItems provides ACID transactions across multiple items and tables. It ensures that all operations either succeed or fail together as an atomic unit. BatchWriteItem does not provide transactional guarantees—some items can succeed while others fail. Manual try-catch with rollback logic is error-prone and not truly atomic. ConditionExpression cannot reference other tables.",
     "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is implementing a Lambda function that receives events from multiple sources including S3, SQS, and API Gateway. The team wants to follow AWS best practices for Lambda function design. How should the developer structure the application?",
+    "options": [
+      "Deploy a single Lambda function that parses the event structure to determine the source and routes to appropriate handler logic",
+      "Deploy three separate Lambda functions, one for each event source, following the single-responsibility principle",
+      "Use Lambda Layers to separate the handler logic for each event source into a shared layer",
+      "Use environment variables to specify which event source the function should handle"
+    ],
+    "correctAnswers": [1],
+    "domain": 1,
+    "task": "1.2",
+    "type": "single",
+    "explanation": "The AWS best practice is to deploy separate Lambda functions for each event source, following the single-responsibility principle. Each function has its own configuration (timeout, memory, IAM role) optimized for its specific trigger. This makes functions easier to debug, test, and maintain. A single function handling multiple event types creates unnecessary complexity and makes it harder to optimize and troubleshoot.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is building a Lambda function that processes large CSV files (up to 500 MB) uploaded to S3. The function reads the file, transforms each row, and writes results to DynamoDB. The function is running out of memory and timing out. Which approaches will MOST effectively solve this problem? (Choose 2)",
+    "options": [
+      "Increase the Lambda function memory to the maximum (10,240 MB) and set the timeout to 15 minutes",
+      "Use S3 Select to query only the needed columns from the CSV file instead of downloading the entire file",
+      "Stream the file data using the S3 GetObject API with byte range requests to process the file in chunks",
+      "Move the processing logic to an EC2 instance with sufficient memory",
+      "Store the file in EFS and mount it to the Lambda function for direct file access"
+    ],
+    "correctAnswers": [1, 2],
+    "domain": 1,
+    "task": "1.2",
+    "type": "multiple",
+    "explanation": "S3 Select allows querying a subset of data from a CSV/JSON/Parquet object, reducing the amount of data transferred and processed. Streaming with range requests processes the file in manageable chunks rather than loading it entirely into memory. Both approaches reduce memory usage and processing time. Simply increasing memory to the max is a brute-force approach and may still not be sufficient for 500 MB files with transformation overhead.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer is using Amazon S3 to store objects and needs to ensure that an object upload succeeds only if no object with the same key already exists. The developer wants to avoid race conditions between concurrent uploads. Which approach should the developer use?",
+    "options": [
+      "Use the S3 HeadObject API to check if the object exists before calling PutObject",
+      "Use S3 Object Lock in governance mode to prevent overwrites",
+      "Use a conditional write with the If-None-Match header set to '*' in the PutObject request",
+      "Enable S3 Versioning so that overwrites create new versions instead of replacing the object"
+    ],
+    "correctAnswers": [2],
+    "domain": 1,
+    "task": "1.3",
+    "type": "single",
+    "explanation": "S3 supports conditional writes using the If-None-Match header. Setting it to '*' means the write will succeed only if no object with that key exists. This is an atomic operation, unlike the check-then-upload approach (HeadObject then PutObject) which has a race condition between the check and the write. S3 Object Lock prevents deletion, not creation. Versioning does not prevent overwrites—it preserves previous versions.",
+    "difficulty": "hard"
+  },
+  {
+    "stem": "A developer is building a GraphQL API using AWS AppSync. The API needs to retrieve user profile data from a DynamoDB table and order history from a separate Lambda function that aggregates data from multiple services. How should the developer configure AppSync?",
+    "options": [
+      "Create a single Lambda data source that queries both DynamoDB and the order history services",
+      "Create two data sources (one DynamoDB, one Lambda) and attach the appropriate resolver to each GraphQL field based on its data source",
+      "Create a single DynamoDB data source and use VTL mapping templates to call the Lambda function from within the resolver",
+      "Create a pipeline resolver that chains a DynamoDB resolver and a Lambda resolver for every query"
+    ],
+    "correctAnswers": [1],
+    "domain": 1,
+    "task": "1.1",
+    "type": "single",
+    "explanation": "AWS AppSync allows multiple data sources to be configured. Each GraphQL field can have its own resolver pointing to the appropriate data source. The user profile field resolves against DynamoDB, and the order history field resolves against Lambda. This provides clean separation of concerns. A pipeline resolver would be appropriate when a single field needs sequential operations, not when different fields need different data sources.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is configuring an API Gateway REST API with a Lambda authorizer to authenticate requests using JWT tokens from a custom identity provider. The authorizer must cache authorization decisions for 5 minutes to reduce Lambda invocation costs. How should the developer configure this?",
+    "options": [
+      "Configure the Lambda authorizer with an authorization caching TTL of 300 seconds and use the Authorization header as the identity source",
+      "Implement caching logic within the Lambda authorizer function using a DynamoDB table",
+      "Enable API Gateway stage-level response caching with a 5-minute TTL",
+      "Use Amazon CloudFront caching in front of the API Gateway with a TTL of 300 seconds"
+    ],
+    "correctAnswers": [0],
+    "domain": 1,
+    "task": "1.1",
+    "type": "single",
+    "explanation": "API Gateway Lambda authorizers support built-in authorization caching. Setting the TTL to 300 seconds and specifying the identity source (the Authorization header) means API Gateway will cache the authorizer's response for that token value. Subsequent requests with the same token return the cached policy without invoking the Lambda function. Stage-level caching is for API responses, not authorization decisions.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A company has a web application that stores user-uploaded documents in S3. The company needs to implement a data lifecycle policy: documents should be in S3 Standard for 30 days, then move to S3 Standard-IA for 60 days, then to S3 Glacier Flexible Retrieval for 1 year, and finally be deleted. Which approach should the developer use?",
+    "options": [
+      "Write a Lambda function on a daily CloudWatch Events schedule to check object ages and move them between storage classes",
+      "Configure an S3 Lifecycle policy with transition rules for each storage class and an expiration rule to delete objects after the total retention period",
+      "Use S3 Intelligent-Tiering, which automatically moves objects through all storage classes based on access patterns",
+      "Create separate S3 buckets for each storage class and use S3 Cross-Region Replication to move objects between them"
+    ],
+    "correctAnswers": [1],
+    "domain": 1,
+    "task": "1.3",
+    "type": "single",
+    "explanation": "S3 Lifecycle policies are the correct mechanism for automating transitions between storage classes based on object age. Transition rules move objects from Standard to Standard-IA after 30 days, to Glacier after 90 days, and an expiration rule deletes them after the total retention period. This is fully managed and requires no custom code. S3 Intelligent-Tiering optimizes based on access patterns but does not support automatic transitions to Glacier Flexible Retrieval or automatic deletion.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is building an application that needs a caching layer in front of a DynamoDB table. The cache must support microsecond read latency, require minimal code changes to the existing DynamoDB API calls, and automatically invalidate cached items when the underlying data changes. Which caching solution should the developer use?",
+    "options": [
+      "Amazon ElastiCache for Redis with application-level cache invalidation logic",
+      "Amazon DynamoDB Accelerator (DAX)",
+      "Amazon CloudFront with DynamoDB as an origin",
+      "Application-level in-memory caching using a HashMap in the Lambda function"
+    ],
+    "correctAnswers": [1],
+    "domain": 1,
+    "task": "1.3",
+    "type": "single",
+    "explanation": "DAX is purpose-built for DynamoDB. It provides microsecond read latency, is API-compatible with DynamoDB (requiring minimal code changes—just changing the client endpoint), and handles cache invalidation automatically through write-through caching. ElastiCache requires significant application code changes for cache management and manual invalidation logic. CloudFront is a CDN for HTTP content, not a database cache.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer has a Lambda function that downloads a 50 MB reference data file from the internet during every invocation. The function is invoked hundreds of times per minute, and the file only changes once per day. What is the MOST effective way to improve the function's performance?",
+    "options": [
+      "Increase the Lambda function's memory allocation to speed up the download",
+      "Download the file once during initialization (outside the handler) and cache it in the /tmp directory, checking if it exists before re-downloading",
+      "Store the file as a Lambda Layer so it is included in the deployment package",
+      "Use Lambda Provisioned Concurrency to keep instances warm and eliminate cold starts"
+    ],
+    "correctAnswers": [1],
+    "domain": 1,
+    "task": "1.2",
+    "type": "single",
+    "explanation": "Lambda functions can use the /tmp directory (up to 10 GB) for temporary storage that persists across warm invocations. By downloading the file during initialization (outside the handler) and caching it in /tmp, subsequent invocations of the same execution environment can reuse the cached file. Since the file only changes daily, this dramatically reduces redundant downloads. Lambda Layers are for shared code/libraries in the deployment package, not runtime data files. Provisioned Concurrency helps with cold starts but doesn't solve the redundant download problem on its own.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer needs to upload a 6 GB video file to Amazon S3. The developer's initial PutObject API call fails. What is the correct approach to successfully upload this file?",
+    "options": [
+      "Increase the SDK's HTTP timeout and retry the PutObject call",
+      "Use the S3 multipart upload API to split the file into parts and upload them individually",
+      "Compress the file to reduce it below the 5 GB single-object upload limit",
+      "Enable S3 Transfer Acceleration and retry the PutObject call"
+    ],
+    "correctAnswers": [1],
+    "domain": 1,
+    "task": "1.3",
+    "type": "single",
+    "explanation": "The PutObject API has a maximum object size limit of 5 GB. For files larger than 5 GB, multipart upload is required. Multipart upload divides the file into parts (minimum 5 MB each), uploads them independently (potentially in parallel for better throughput), and then completes the upload by assembling the parts. AWS recommends using multipart upload for any file over 100 MB. Transfer Acceleration improves speed but does not change the 5 GB PutObject limit.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is building a serverless API that must dynamically configure feature flags without redeploying the application. The feature flags need to be updated in real-time and validated before being applied to the running application. Which AWS service should the developer use?",
+    "options": [
+      "Store feature flags as Lambda environment variables and update them via the Lambda API",
+      "Use AWS AppConfig to manage feature flags with built-in validation and gradual deployment",
+      "Store feature flags in an S3 JSON file and have the application poll for changes",
+      "Use AWS Systems Manager Parameter Store and restart the application after each change"
+    ],
+    "correctAnswers": [1],
+    "domain": 1,
+    "task": "1.1",
+    "type": "single",
+    "explanation": "AWS AppConfig is specifically designed for dynamic application configuration, including feature flags. It supports validation (syntactic and semantic) before deployment, gradual rollouts (to catch issues early), and automatic rollback if errors are detected. Lambda environment variables require a function update/redeploy to take effect. Parameter Store can store configuration but lacks the validation, gradual deployment, and rollback features of AppConfig.",
+    "difficulty": "medium"
+  },
+  {
+    "stem": "A developer is building a Step Functions workflow for a document approval process. If the document is approved, it should be published to S3 and a notification sent via SNS. If rejected, only a notification should be sent. Which Step Functions state type should the developer use to implement this branching logic?",
+    "options": [
+      "A Parallel state that runs both paths simultaneously",
+      "A Choice state that evaluates the approval status and routes to the appropriate branch",
+      "A Map state that iterates over the approval decisions",
+      "A Wait state that pauses until the approval decision is made"
+    ],
+    "correctAnswers": [1],
+    "domain": 1,
+    "task": "1.1",
+    "type": "single",
+    "explanation": "A Choice state adds branching logic to a state machine based on input values. It evaluates conditions (such as checking if the approval status is 'approved' or 'rejected') and transitions to the appropriate next state. A Parallel state runs branches simultaneously, not conditionally. A Map state iterates over an array. A Wait state introduces a delay but does not make decisions.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer is building an application that needs to read the same data from a DynamoDB table with two different consistency requirements: the dashboard view can tolerate slightly stale data, but the checkout process must always read the latest data. How should the developer configure the read operations?",
+    "options": [
+      "Create two separate DynamoDB tables—one for the dashboard and one for checkout—with different settings",
+      "Use eventually consistent reads for the dashboard queries and strongly consistent reads for the checkout queries",
+      "Enable DynamoDB Accelerator (DAX) and configure different consistency levels per query",
+      "Use DynamoDB Streams to synchronize a read replica for the dashboard"
+    ],
+    "correctAnswers": [1],
+    "domain": 1,
+    "task": "1.3",
+    "type": "single",
+    "explanation": "DynamoDB allows specifying the consistency model per read operation. Eventually consistent reads (the default) offer higher throughput and lower cost but may return slightly stale data. Strongly consistent reads always return the most up-to-date data but use twice the read capacity. The developer can use eventually consistent reads for the dashboard and strongly consistent reads for the checkout process, all against the same table. Creating separate tables would be wasteful and add complexity.",
+    "difficulty": "easy"
+  },
+  {
+    "stem": "A developer's Lambda function needs to share common utility code and libraries with multiple other Lambda functions in the same account. The shared code is updated independently from the individual functions. What is the recommended way to share this code?",
+    "options": [
+      "Copy the shared code into each Lambda function's deployment package",
+      "Package the shared code as a Lambda Layer and attach it to each function that needs it",
+      "Store the shared code in an S3 bucket and download it during each function's initialization",
+      "Deploy the shared code as a separate Lambda function and invoke it from each consumer function"
+    ],
+    "correctAnswers": [1],
+    "domain": 1,
+    "task": "1.2",
+    "type": "single",
+    "explanation": "Lambda Layers allow packaging shared libraries, custom runtimes, and common code separately from the function's deployment package. Layers can be versioned and attached to multiple functions. When the shared code is updated, only the Layer needs to be republished, and functions using it will pick up the changes. Copying code into each package creates maintenance overhead. Invoking another Lambda adds latency and cost.",
+    "difficulty": "easy"
   }
 ]

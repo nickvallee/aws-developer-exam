@@ -59,6 +59,8 @@ export async function GET(
       domain2Score: attempt.domain2Score,
       domain3Score: attempt.domain3Score,
       domain4Score: attempt.domain4Score,
+      pausedAt: attempt.pausedAt?.toISOString() || null,
+      totalPausedSeconds: attempt.totalPausedSeconds,
       questions,
     });
   } catch (error) {

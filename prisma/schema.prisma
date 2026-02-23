@@ -35,6 +35,8 @@ model ExamAttempt {
   domain3Score    Float?
   domain4Score    Float?
   timeLimitSeconds Int     @default(7800) // 130 minutes
+  pausedAt          DateTime?
+  totalPausedSeconds Int    @default(0)
 
   questions ExamQuestion[]
 }

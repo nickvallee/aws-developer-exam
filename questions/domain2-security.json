@@ -1,49 +1,43 @@
 [
   {
-    "stem": "A developer is building a serverless application using AWS Lambda and Amazon API Gateway. The application needs to allow users to sign up and sign in, and only authenticated users should be able to access the API. Which approach should the developer use to implement authentication for the API?",
+    "stem": "A developer is building a serverless application using AWS Lambda and Amazon API Gateway. The application needs to allow users to sign up, sign in, and only authenticated users should be able to access the API. Which approach should the developer use to implement authentication?",
     "options": [
-      "Create an IAM policy that allows invoke access to the API Gateway and attach it to each user's IAM user account.",
-      "Configure an Amazon Cognito User Pool and create a Cognito authorizer on the API Gateway.",
-      "Use AWS KMS to generate API keys and distribute them to each user for authentication.",
-      "Deploy an AWS WAF web ACL in front of the API Gateway to filter unauthenticated requests."
+      "Create an IAM policy that allows invoke access to the API Gateway and attach it to each user's IAM user account",
+      "Configure an Amazon Cognito User Pool and create a Cognito authorizer on the API Gateway",
+      "Use AWS KMS to generate API keys and distribute them to each user for authentication",
+      "Deploy an AWS WAF web ACL in front of the API Gateway to filter unauthenticated requests"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.1",
     "type": "single",
-    "explanation": "Amazon Cognito User Pools provide user sign-up and sign-in functionality. A Cognito authorizer on API Gateway validates the JWT token issued by the User Pool, allowing only authenticated users to invoke the API. IAM users are not appropriate for end-user authentication. KMS is for encryption, not authentication. WAF filters traffic based on rules but does not provide user authentication.",
+    "explanation": "Amazon Cognito User Pools provide user sign-up and sign-in functionality. A Cognito authorizer on API Gateway validates the JWT token issued by the User Pool, allowing only authenticated users to invoke the API. IAM users are not appropriate for end-user authentication at scale. KMS is for encryption, not authentication. WAF filters traffic based on rules but does not provide user authentication.",
     "difficulty": "easy"
   },
   {
-    "stem": "A developer needs to allow an Amazon EC2 instance to read objects from an S3 bucket. The developer wants to follow AWS security best practices. What should the developer do?",
+    "stem": "A developer needs to allow an Amazon EC2 instance to read objects from an S3 bucket and write messages to an SQS queue. The developer wants to follow AWS security best practices. What should the developer do?",
     "options": [
-      "Store AWS access keys in the application's configuration file on the EC2 instance.",
-      "Create an IAM role with an S3 read policy and attach it to the EC2 instance as an instance profile.",
-      "Embed the AWS access key and secret key directly in the application source code.",
-      "Create an S3 bucket policy that allows public read access to all objects."
+      "Store AWS access keys in the application's configuration file on the EC2 instance",
+      "Create an IAM role with policies granting S3 read and SQS write access, and attach it to the EC2 instance as an instance profile",
+      "Embed the AWS access key and secret key directly in the application source code",
+      "Create an S3 bucket policy that allows public read access and an SQS policy that allows all principals to send messages"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.1",
     "type": "single",
-    "explanation": "The AWS best practice is to use IAM roles attached to EC2 instances via instance profiles. This provides temporary credentials that are automatically rotated, eliminating the need to manage long-term access keys. Storing access keys in config files or source code is insecure. Allowing public read access violates the principle of least privilege.",
+    "explanation": "The AWS best practice is to use IAM roles attached to EC2 instances via instance profiles. This provides temporary credentials that are automatically rotated, eliminating the need to manage long-term access keys. Storing access keys in config files or source code is insecure and creates a management burden. Allowing public access violates the principle of least privilege.",
     "difficulty": "easy"
   },
   {
     "stem": "A developer is writing an AWS Lambda function that processes messages from an Amazon SQS queue. The messages contain a reference to an object in an encrypted S3 bucket. The bucket uses SSE-KMS for encryption. The Lambda function can read from the SQS queue but receives AccessDenied errors when trying to read the S3 objects. What is the MOST LIKELY cause?",
     "options": [
-      "The Lambda function's execution role does not have kms:Decrypt permission for the KMS key used to encrypt the S3 objects.",
-      "The SQS queue is not configured with server-side encryption.",
-      "The Lambda function needs to be deployed in a VPC to access the encrypted S3 bucket.",
-      "The S3 bucket's CORS configuration is blocking the Lambda function."
+      "The Lambda function's execution role does not have kms:Decrypt permission for the KMS key used to encrypt the S3 objects",
+      "The SQS queue is not configured with server-side encryption",
+      "The Lambda function needs to be deployed in a VPC to access the encrypted S3 bucket",
+      "The S3 bucket's CORS configuration is blocking the Lambda function"
     ],
-    "correctAnswers": [
-      0
-    ],
+    "correctAnswers": [0],
     "domain": 2,
     "task": "2.2",
     "type": "single",
@@ -51,56 +45,49 @@
     "difficulty": "medium"
   },
   {
-    "stem": "A company requires that all data stored in Amazon DynamoDB be encrypted using a customer managed key (CMK) so that the security team can audit and control access. Which steps must the developer take to meet these requirements? (Choose 2)",
+    "stem": "A company requires that all data stored in Amazon DynamoDB be encrypted using a customer managed KMS key so that the security team can audit key usage and control access. Which steps must the developer take? (Choose 2)",
     "options": [
-      "Set the table's encryption specification to use a customer managed KMS key when creating or updating the table.",
-      "Grant kms:Encrypt and kms:Decrypt permissions on the customer managed key to the DynamoDB service principal in the key policy.",
-      "Enable SSE-S3 encryption on the DynamoDB table and specify the customer managed key ARN.",
-      "Use the DynamoDB Encryption Client library to perform client-side encryption before writing items.",
-      "Disable the default AWS owned encryption before enabling customer managed key encryption."
+      "Set the table's encryption specification to use a customer managed KMS key when creating or updating the table",
+      "Grant the necessary KMS permissions (kms:Encrypt, kms:Decrypt, kms:GenerateDataKey, etc.) to the DynamoDB service principal in the key policy",
+      "Enable SSE-S3 encryption on the DynamoDB table and specify the customer managed key ARN",
+      "Use the DynamoDB Encryption Client library to perform client-side encryption before writing items",
+      "Disable the default AWS owned encryption before enabling customer managed key encryption"
     ],
-    "correctAnswers": [
-      0,
-      1
-    ],
+    "correctAnswers": [0, 1],
     "domain": 2,
     "task": "2.2",
     "type": "multiple",
-    "explanation": "To use a customer managed KMS key for DynamoDB encryption at rest, the developer must: (1) specify the KMS key ARN in the table's SSE specification, and (2) ensure the key policy grants the necessary KMS permissions (kms:Encrypt, kms:Decrypt, kms:GenerateDataKey, etc.) to the DynamoDB service. SSE-S3 is an S3 concept, not applicable to DynamoDB. Client-side encryption is a separate approach and does not meet the requirement of server-side encryption with a CMK. You cannot disable the default encryption; you change the key type.",
+    "explanation": "To use a customer managed KMS key for DynamoDB encryption at rest, the developer must: (1) specify the KMS key ARN in the table's SSE specification, and (2) ensure the key policy grants the necessary KMS permissions to the DynamoDB service. SSE-S3 is an S3 concept, not applicable to DynamoDB. Client-side encryption is a separate approach. You cannot disable the default encryption; you change the key type.",
     "difficulty": "medium"
   },
   {
     "stem": "A developer is building a microservices application where Service A running in Account A needs to access a DynamoDB table in Account B. What is the recommended approach for granting cross-account access?",
     "options": [
-      "Create an IAM user in Account B with access keys and store the credentials in Service A's environment variables.",
-      "Create an IAM role in Account B with DynamoDB permissions, configure a trust policy allowing Account A to assume it, and have Service A call sts:AssumeRole.",
-      "Create a VPC peering connection between the two accounts to enable DynamoDB access.",
-      "Copy the DynamoDB table data to Account A using AWS DataSync so cross-account access is not needed."
+      "Create an IAM user in Account B with access keys and store the credentials in Service A's environment variables",
+      "Create an IAM role in Account B with DynamoDB permissions, configure a trust policy allowing Account A to assume it, and have Service A call sts:AssumeRole",
+      "Create a VPC peering connection between the two accounts to enable DynamoDB access",
+      "Copy the DynamoDB table data to Account A using DynamoDB global tables so cross-account access is not needed"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.1",
     "type": "single",
-    "explanation": "The recommended approach for cross-account access is to create an IAM role in the target account (Account B) with the necessary permissions and a trust policy that allows the source account (Account A) to assume the role. Service A calls sts:AssumeRole to obtain temporary credentials for accessing the DynamoDB table. Using long-term access keys is a security risk. VPC peering does not grant IAM-level access to DynamoDB. Copying data defeats the purpose of cross-account access.",
+    "explanation": "The recommended approach for cross-account access is to create an IAM role in the target account with necessary permissions and a trust policy allowing the source account to assume the role. Service A calls sts:AssumeRole to obtain temporary credentials. Using long-term access keys is a security risk. VPC peering does not grant IAM-level access to DynamoDB. Global tables are for multi-region replication within the same or different accounts but add unnecessary complexity.",
     "difficulty": "medium"
   },
   {
-    "stem": "A developer needs to store database connection strings, API keys, and other secrets for a production application. The secrets must be automatically rotated on a regular schedule. Which AWS service should the developer use?",
+    "stem": "A developer needs to store database connection strings, API keys, and other secrets for a production application. The secrets must be automatically rotated on a regular schedule and the rotation must be auditable. Which AWS service should the developer use?",
     "options": [
-      "AWS Systems Manager Parameter Store with Standard parameters.",
-      "AWS Secrets Manager with automatic rotation configured.",
-      "Amazon S3 with server-side encryption enabled.",
-      "AWS CloudFormation parameters with the NoEcho attribute."
+      "AWS Systems Manager Parameter Store with Standard parameters",
+      "AWS Secrets Manager with automatic rotation configured",
+      "Amazon S3 with server-side encryption enabled",
+      "AWS CloudFormation parameters with the NoEcho attribute"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.3",
     "type": "single",
-    "explanation": "AWS Secrets Manager is designed specifically for storing and automatically rotating secrets such as database credentials and API keys. It provides built-in integration with RDS, Redshift, and DocumentDB for automatic rotation using Lambda functions. Parameter Store can store secrets but does not natively support automatic rotation. S3 is not designed for secrets management. CloudFormation NoEcho only hides parameter values in console output but does not manage secrets.",
+    "explanation": "AWS Secrets Manager is designed specifically for storing and automatically rotating secrets. It provides built-in integration with RDS, Redshift, and DocumentDB for automatic rotation using Lambda functions. All API calls are logged in CloudTrail for auditing. Parameter Store can store secrets but does not natively support automatic rotation. S3 is not designed for secrets management. CloudFormation NoEcho only hides parameter values in console output.",
     "difficulty": "easy"
   },
   {
@@ -111,155 +98,73 @@
       "Call KMS GenerateRandom to create a data key. Encrypt the file with the data key. Call KMS Encrypt to encrypt the data key. Store both in S3.",
       "Call KMS CreateKey to generate a new CMK for each file. Encrypt the file with the CMK directly. Store the encrypted file in S3."
     ],
-    "correctAnswers": [
-      0
-    ],
+    "correctAnswers": [0],
     "domain": 2,
     "task": "2.2",
     "type": "single",
-    "explanation": "Envelope encryption using KMS follows these steps: (1) Call GenerateDataKey to receive both a plaintext data key and an encrypted (ciphertext) copy of the same key. (2) Use the plaintext data key to encrypt the file locally. (3) Store the encrypted file alongside the encrypted data key. (4) Discard the plaintext data key from memory. To decrypt, call KMS Decrypt on the encrypted data key, then use the returned plaintext key to decrypt the file. KMS Encrypt has a 4KB limit, making it unsuitable for large files. GenerateRandom does not produce an encrypted copy of the key. Creating a new CMK per file is impractical and expensive.",
+    "explanation": "Envelope encryption using KMS follows these steps: (1) Call GenerateDataKey to receive both a plaintext data key and an encrypted copy. (2) Use the plaintext data key to encrypt the file locally. (3) Store the encrypted file alongside the encrypted data key. (4) Discard the plaintext data key from memory. To decrypt, call KMS Decrypt on the encrypted data key, then use the returned plaintext key to decrypt the file. KMS Encrypt has a 4KB limit, making it unsuitable for large files.",
     "difficulty": "medium"
   },
   {
-    "stem": "A developer wants to grant a mobile application temporary, limited-privilege credentials to access an S3 bucket. The mobile app authenticates users through a social identity provider (e.g., Google). Which AWS service and feature combination should the developer use? (Choose 2)",
+    "stem": "A developer wants to grant a mobile application temporary, limited-privilege credentials to access an S3 bucket. The mobile app authenticates users through a social identity provider (Google). Which AWS services and features should the developer use? (Choose 2)",
     "options": [
-      "Amazon Cognito User Pools configured as the sole identity provider.",
-      "Amazon Cognito Identity Pools (Federated Identities) to exchange the social provider token for AWS credentials.",
-      "AWS IAM Identity Center (SSO) for mobile app federation.",
-      "An IAM role with a trust policy for the Cognito Identity Pool to provide scoped-down permissions.",
-      "An AWS KMS key policy granting access to the social identity provider."
+      "Amazon Cognito User Pools configured as the sole identity provider",
+      "Amazon Cognito Identity Pools (Federated Identities) to exchange the Google token for AWS credentials",
+      "AWS IAM Identity Center (SSO) for mobile app federation",
+      "An IAM role with a trust policy for the Cognito Identity Pool to provide scoped-down permissions",
+      "An AWS KMS key policy granting access to the social identity provider"
     ],
-    "correctAnswers": [
-      1,
-      3
-    ],
+    "correctAnswers": [1, 3],
     "domain": 2,
     "task": "2.1",
     "type": "multiple",
-    "explanation": "Amazon Cognito Identity Pools (Federated Identities) can exchange tokens from social identity providers (Google, Facebook, etc.) for temporary AWS credentials. An IAM role with a trust policy for the Cognito Identity Pool defines what AWS resources the authenticated user can access. Cognito User Pools provide user directories but do not directly issue AWS credentials. IAM Identity Center is designed for workforce users, not mobile app users. KMS key policies control encryption key access, not identity federation.",
+    "explanation": "Amazon Cognito Identity Pools can exchange tokens from social identity providers (Google, Facebook, etc.) for temporary AWS credentials. An IAM role with a trust policy for the Identity Pool defines what AWS resources the authenticated user can access. Cognito User Pools provide user directories but do not directly issue AWS credentials. IAM Identity Center is for workforce users, not mobile app users.",
     "difficulty": "medium"
   },
   {
     "stem": "A developer is configuring an API Gateway REST API that must support two types of clients: internal microservices that use IAM credentials and external partners that use OAuth 2.0 tokens. How should the developer configure authorization? (Choose 2)",
     "options": [
-      "Use AWS_IAM authorization on methods accessed by internal microservices.",
-      "Configure a Lambda authorizer (token-based) to validate OAuth 2.0 tokens for external partner methods.",
-      "Use API keys as the sole authorization mechanism for both client types.",
-      "Configure Amazon Cognito User Pool authorizer for the internal microservices.",
-      "Require all clients to use SigV4 signed requests regardless of their authentication mechanism."
+      "Use AWS_IAM authorization on methods accessed by internal microservices",
+      "Configure a Lambda authorizer (token-based) to validate OAuth 2.0 tokens for external partner methods",
+      "Use API keys as the sole authorization mechanism for both client types",
+      "Configure Amazon Cognito User Pool authorizer for the internal microservices",
+      "Require all clients to use SigV4 signed requests regardless of their authentication mechanism"
     ],
-    "correctAnswers": [
-      0,
-      1
-    ],
+    "correctAnswers": [0, 1],
     "domain": 2,
     "task": "2.1",
     "type": "multiple",
-    "explanation": "For internal microservices that already have IAM credentials, AWS_IAM authorization on the API Gateway method is the natural choice, requiring SigV4 signed requests. For external partners using OAuth 2.0, a Lambda authorizer (formerly custom authorizer) can validate the OAuth token and return an IAM policy. API keys are for throttling and usage plans, not authorization. Cognito User Pool authorizer validates Cognito-issued JWTs, not general OAuth 2.0 tokens. Requiring all clients to use SigV4 does not accommodate external partners using OAuth.",
+    "explanation": "For internal microservices with IAM credentials, AWS_IAM authorization requires SigV4 signed requests. For external partners using OAuth 2.0, a Lambda authorizer validates the OAuth token and returns an IAM policy. API keys are for throttling and usage plans, not authorization. Cognito User Pool authorizer validates Cognito-issued JWTs, not general OAuth 2.0 tokens. Requiring all clients to use SigV4 does not accommodate external partners using OAuth.",
     "difficulty": "hard"
   },
   {
-    "stem": "A developer's Lambda function needs to call an API endpoint of a third-party service. The third-party API requires a secret API key for authentication. The key changes quarterly. Where should the developer store this API key to follow best practices?",
+    "stem": "A developer's Lambda function needs to call a third-party API that requires a secret API key for authentication. The key is rotated quarterly by the third-party provider. The development team wants centralized secret management with audit logging. Where should the developer store this API key?",
     "options": [
-      "Hard-code the API key in the Lambda function code and redeploy when it changes.",
-      "Store the API key as a Lambda environment variable encrypted with the default Lambda service key.",
-      "Store the API key in AWS Secrets Manager and have the Lambda function retrieve it at runtime.",
-      "Store the API key in an S3 object and reference it in the Lambda function's deployment package."
+      "Hard-code the API key in the Lambda function code and redeploy when it changes",
+      "Store the API key as a Lambda environment variable encrypted with the default Lambda service key",
+      "Store the API key in AWS Secrets Manager and have the Lambda function retrieve it at runtime using the Secrets Manager API",
+      "Store the API key in an S3 object with server-side encryption and download it at function initialization"
     ],
-    "correctAnswers": [
-      2
-    ],
+    "correctAnswers": [2],
     "domain": 2,
     "task": "2.3",
     "type": "single",
-    "explanation": "AWS Secrets Manager is the best practice for storing secrets like API keys. It supports versioning, access control through IAM policies, encryption via KMS, and automatic rotation. The Lambda function retrieves the secret at runtime using the Secrets Manager API. Hard-coding is a major security risk. Lambda environment variables can store secrets but lack rotation support and centralized management. Storing in S3 adds complexity and is not designed for secrets management.",
-    "difficulty": "easy"
-  },
-  {
-    "stem": "A developer notices that an IAM policy attached to a Lambda function's execution role has both an Allow and a Deny statement that apply to the same S3 action and resource. What will be the effective permission?",
-    "options": [
-      "The Allow statement takes precedence because it was evaluated first.",
-      "The request is denied because an explicit Deny always overrides an Allow.",
-      "The permissions cancel each other out and the default implicit deny applies.",
-      "The evaluation depends on the order of statements in the policy document."
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 2,
-    "task": "2.1",
-    "type": "single",
-    "explanation": "In IAM policy evaluation, an explicit Deny always takes precedence over any Allow, regardless of where the Deny appears. This is a fundamental principle of IAM: Deny by default, Allow if explicitly allowed, but always Deny if explicitly denied. The order of statements in the policy document does not matter. The permissions do not cancel out; the explicit Deny wins.",
-    "difficulty": "easy"
-  },
-  {
-    "stem": "A developer is implementing client-side encryption for sensitive data before storing it in Amazon S3. The developer is using the AWS Encryption SDK. Which statement is true about the AWS Encryption SDK's behavior?",
-    "options": [
-      "It requires the developer to manually implement the envelope encryption logic.",
-      "It uses envelope encryption automatically, generating a unique data key for each encryption operation and encrypting the data key under a master key.",
-      "It sends all data to AWS KMS for encryption, which limits the data size to 4 KB.",
-      "It can only encrypt data using symmetric keys stored in AWS CloudHSM."
-    ],
-    "correctAnswers": [
-      1
-    ],
-    "domain": 2,
-    "task": "2.2",
-    "type": "single",
-    "explanation": "The AWS Encryption SDK handles envelope encryption automatically. For each encryption call, it generates a unique data key, uses it to encrypt the data, then encrypts the data key under the configured master key (wrapping key). The encrypted data key is stored in the message header alongside the ciphertext. The developer does not need to manually implement envelope encryption. The SDK encrypts data locally, not by sending it to KMS (only the data key operations go to KMS). It supports multiple key providers, not just CloudHSM.",
-    "difficulty": "medium"
-  },
-  {
-    "stem": "A developer is retrieving SecureString parameters from AWS Systems Manager Parameter Store in an application running on EC2. The retrieval is failing with an access denied error. Which permissions must the EC2 instance's IAM role have to successfully retrieve and decrypt SecureString parameters? (Choose 2)",
-    "options": [
-      "ssm:GetParameter or ssm:GetParameters permission for the parameter resource.",
-      "kms:Decrypt permission for the KMS key used to encrypt the SecureString parameter.",
-      "ssm:PutParameter permission to acknowledge the read operation.",
-      "kms:GenerateDataKey permission for the KMS key to derive a decryption key.",
-      "secretsmanager:GetSecretValue permission for the parameter."
-    ],
-    "correctAnswers": [
-      0,
-      1
-    ],
-    "domain": 2,
-    "task": "2.3",
-    "type": "multiple",
-    "explanation": "SecureString parameters are encrypted with AWS KMS. To retrieve and decrypt them, the IAM role needs both ssm:GetParameter (or ssm:GetParameters) to read the parameter from Parameter Store, and kms:Decrypt on the KMS key used for encryption (either the default aws/ssm key or a custom CMK). PutParameter is for writing, not reading. GenerateDataKey is used during encryption, not decryption of the parameter. secretsmanager:GetSecretValue is for AWS Secrets Manager, not Parameter Store.",
-    "difficulty": "medium"
-  },
-  {
-    "stem": "A developer needs to ensure that API requests to an AWS service are signed using Signature Version 4 (SigV4). In which scenario does the developer need to manually sign requests with SigV4?",
-    "options": [
-      "When using the AWS CLI to make API calls.",
-      "When using any of the official AWS SDKs (e.g., Boto3, AWS SDK for Java).",
-      "When making direct HTTPS requests to the AWS API without using an SDK.",
-      "When using the AWS Management Console to manage resources."
-    ],
-    "correctAnswers": [
-      2
-    ],
-    "domain": 2,
-    "task": "2.1",
-    "type": "single",
-    "explanation": "Signature Version 4 (SigV4) is the process of signing AWS API requests. The AWS CLI and all official AWS SDKs handle SigV4 signing automatically. The AWS Management Console also handles signing transparently. However, when making direct HTTPS requests to AWS service endpoints without an SDK (e.g., using curl or a custom HTTP client), the developer must manually construct the SigV4 signature and include it in the request headers or query string.",
+    "explanation": "AWS Secrets Manager provides centralized secret management with versioning, access control through IAM policies, encryption via KMS, and audit logging through CloudTrail. The Lambda function retrieves the secret at runtime. Hard-coding is a security risk. Environment variables can store secrets but lack centralized management, rotation support, and cross-service access. S3 adds complexity and is not designed for secrets management.",
     "difficulty": "easy"
   },
   {
     "stem": "A company uses Amazon API Gateway with a Cognito User Pool authorizer. A developer needs to implement fine-grained access control so that users in the 'admin' group can access /admin/* endpoints while regular users can only access /user/* endpoints. How should the developer implement this?",
     "options": [
-      "Create separate API Gateway stages for admin and regular users.",
-      "Use a Lambda authorizer instead of a Cognito authorizer to inspect the cognito:groups claim in the JWT and return a policy that allows or denies specific resources.",
-      "Create separate Cognito User Pools for admin and regular users, each with its own authorizer.",
-      "Configure resource policies on the API Gateway to restrict access based on the Cognito group membership."
+      "Create separate API Gateway stages for admin and regular users",
+      "Use a Lambda authorizer instead of a Cognito authorizer to inspect the cognito:groups claim in the JWT and return a policy that allows or denies specific resources",
+      "Create separate Cognito User Pools for admin and regular users, each with its own authorizer",
+      "Configure resource policies on the API Gateway to restrict access based on the Cognito group membership"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.1",
     "type": "single",
-    "explanation": "A Cognito User Pool authorizer validates the JWT token but does not perform fine-grained resource-level authorization based on group membership. To implement path-based access control based on Cognito groups, a Lambda authorizer should be used. The Lambda authorizer can inspect the cognito:groups claim in the JWT and return an IAM policy that allows or denies specific API Gateway resources. Separate stages or User Pools add unnecessary complexity. API Gateway resource policies control access by IP or AWS account, not Cognito groups.",
+    "explanation": "A Cognito User Pool authorizer validates the token but does not inspect claims like cognito:groups to make per-route access decisions. To implement path-based access control based on Cognito groups, a Lambda authorizer is needed. The Lambda authorizer decodes the JWT, inspects the cognito:groups claim, and returns an IAM policy allowing or denying specific API Gateway method ARNs. API Gateway resource policies control access by IP, VPC, or AWS account, not Cognito groups.",
     "difficulty": "hard"
   },
   {
@@ -270,30 +175,26 @@
       "{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::111122223333:role/CrossAccountReader\"}, \"Action\": \"s3:GetObject\", \"Resource\": \"arn:aws:s3:::my-bucket\"}",
       "{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"iam.amazonaws.com\"}, \"Action\": \"s3:GetObject\", \"Resource\": \"arn:aws:s3:::my-bucket/*\"}"
     ],
-    "correctAnswers": [
-      0
-    ],
+    "correctAnswers": [0],
     "domain": 2,
     "task": "2.1",
     "type": "single",
-    "explanation": "The correct bucket policy specifies the cross-account IAM role as the Principal using its full ARN, grants the s3:GetObject action, and applies it to the bucket's objects using the /* suffix on the Resource ARN. Option B uses a wildcard principal which is overly permissive. Option C uses the bucket ARN without /* so it applies to the bucket itself, not the objects inside it. Option D uses a service principal for IAM, which is incorrect for cross-account role access.",
+    "explanation": "The correct policy specifies the cross-account IAM role as the Principal using its full ARN, grants s3:GetObject, and uses the /* suffix on the Resource ARN to apply to objects inside the bucket. Option B uses a wildcard principal which is overly permissive. Option C applies to the bucket itself (no /*), not the objects. Option D uses an incorrect service principal.",
     "difficulty": "medium"
   },
   {
     "stem": "A developer needs to configure a Lambda function to be invoked by an S3 bucket in a different AWS account. What must be configured to allow this cross-account invocation?",
     "options": [
-      "An IAM role in the Lambda function's account that trusts the S3 service in the other account.",
-      "A Lambda resource-based policy that grants s3.amazonaws.com permission to invoke the function, with a condition restricting the source ARN to the specific S3 bucket and source account.",
-      "A VPC endpoint in both accounts to establish private connectivity between S3 and Lambda.",
-      "An Amazon EventBridge rule in the S3 bucket's account to forward events to the Lambda function."
+      "An IAM role in the Lambda function's account that trusts the S3 service in the other account",
+      "A Lambda resource-based policy that grants s3.amazonaws.com permission to invoke the function, with a condition restricting the source ARN to the specific S3 bucket and source account",
+      "A VPC endpoint in both accounts to establish private connectivity between S3 and Lambda",
+      "An Amazon EventBridge rule in the S3 bucket's account to forward events to the Lambda function"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.1",
     "type": "single",
-    "explanation": "To allow an S3 bucket in another account to invoke a Lambda function, you add a resource-based policy (function policy) to the Lambda function. The policy grants the s3.amazonaws.com service principal the lambda:InvokeFunction action, with conditions specifying the source ARN (the S3 bucket ARN) and the source account to prevent the confused deputy problem. IAM roles do not apply to S3 event notifications invoking Lambda. VPC endpoints are not required for this integration. While EventBridge could be used, it adds unnecessary complexity when a resource-based policy is sufficient.",
+    "explanation": "To allow an S3 bucket in another account to invoke a Lambda function, add a resource-based policy to the Lambda function granting s3.amazonaws.com the lambda:InvokeFunction action, with conditions for the source ARN and source account to prevent the confused deputy problem. IAM roles do not apply to S3 event notifications invoking Lambda. VPC endpoints are not required for this integration.",
     "difficulty": "medium"
   },
   {
@@ -304,308 +205,270 @@
       "AWS Config",
       "Amazon GuardDuty"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.2",
     "type": "single",
-    "explanation": "AWS CloudTrail automatically logs all AWS KMS API calls, including Encrypt, Decrypt, GenerateDataKey, and administrative operations like CreateKey and PutKeyPolicy. These logs provide a complete audit trail of who used which key, when, and for what operation. CloudWatch Metrics provides operational metrics but not detailed API call logs. AWS Config tracks resource configuration changes but not individual API calls. GuardDuty is a threat detection service that may alert on anomalous KMS usage but is not the primary audit logging mechanism.",
+    "explanation": "AWS CloudTrail automatically logs all AWS KMS API calls, including Encrypt, Decrypt, GenerateDataKey, and administrative operations. These logs provide a complete audit trail of who used which key, when, and for what operation. CloudWatch provides operational metrics but not detailed API call logs. AWS Config tracks resource configuration changes. GuardDuty is a threat detection service.",
     "difficulty": "easy"
   },
   {
-    "stem": "A developer is building an application that uses Amazon Cognito User Pools. The application requires users to verify their email address before they can sign in. After email verification, users should be able to access AWS resources such as S3 and DynamoDB. Which configuration is needed? (Choose 2)",
+    "stem": "A developer is building an application that uses Amazon Cognito User Pools for authentication. After sign-up, users must verify their email address before they can sign in. Once authenticated, users need temporary AWS credentials to access S3 and DynamoDB directly from the client. Which configuration is needed? (Choose 2)",
     "options": [
-      "Enable email verification as a required attribute in the Cognito User Pool settings.",
-      "Create a Cognito Identity Pool linked to the User Pool to vend AWS credentials.",
-      "Attach IAM policies directly to each Cognito user after email verification.",
-      "Create a custom Lambda trigger to manually send verification emails via Amazon SES.",
-      "Configure the S3 bucket and DynamoDB table to accept Cognito User Pool JWTs directly."
+      "Enable email verification as a required attribute in the Cognito User Pool settings",
+      "Create a Cognito Identity Pool linked to the User Pool to vend temporary AWS credentials",
+      "Attach IAM policies directly to each Cognito user after email verification",
+      "Create a custom Lambda trigger to manually send verification emails via Amazon SES",
+      "Configure the S3 bucket and DynamoDB table to accept Cognito User Pool JWTs directly"
     ],
-    "correctAnswers": [
-      0,
-      1
-    ],
+    "correctAnswers": [0, 1],
     "domain": 2,
     "task": "2.1",
     "type": "multiple",
-    "explanation": "To require email verification, it must be configured as a required verification in the Cognito User Pool settings; Cognito handles sending the verification code automatically. To grant authenticated users access to AWS resources like S3 and DynamoDB, a Cognito Identity Pool must be configured to exchange User Pool tokens for temporary AWS credentials tied to an IAM role. IAM policies cannot be directly attached to Cognito users. Cognito already handles verification emails; a custom Lambda trigger is not required for basic email verification. S3 and DynamoDB use IAM-based authorization, not JWT tokens directly.",
+    "explanation": "Email verification is configured in the User Pool settings; Cognito handles sending verification codes automatically. To grant authenticated users temporary AWS credentials for direct S3 and DynamoDB access, a Cognito Identity Pool exchanges User Pool tokens for temporary credentials tied to an IAM role. IAM policies cannot be attached to Cognito users directly. S3 and DynamoDB use IAM-based authorization, not JWT tokens.",
     "difficulty": "medium"
   },
   {
-    "stem": "A developer is configuring HTTPS for a custom domain on an Amazon API Gateway REST API. What must the developer do to enable HTTPS with a custom domain?",
+    "stem": "A developer is configuring HTTPS for a custom domain on an Amazon API Gateway REST API. What must the developer do to enable HTTPS with the custom domain?",
     "options": [
-      "Generate a self-signed SSL certificate and upload it to API Gateway.",
-      "Request or import an SSL/TLS certificate in AWS Certificate Manager (ACM) and associate it with the API Gateway custom domain name.",
-      "Configure the API Gateway to use an SSL certificate stored in AWS Secrets Manager.",
-      "Enable the HTTPS-only option in the API Gateway stage settings; no certificate is needed."
+      "Generate a self-signed SSL certificate and upload it to API Gateway",
+      "Request or import an SSL/TLS certificate in AWS Certificate Manager (ACM) and associate it with the API Gateway custom domain name",
+      "Configure the API Gateway to use an SSL certificate stored in AWS Secrets Manager",
+      "Enable the HTTPS-only option in the API Gateway stage settings; no certificate is needed"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.2",
     "type": "single",
-    "explanation": "To use a custom domain name with HTTPS on API Gateway, the developer must obtain an SSL/TLS certificate through AWS Certificate Manager (ACM), either by requesting a new one or importing an existing one. The certificate is then associated with the custom domain name configuration in API Gateway. Self-signed certificates are not accepted by API Gateway custom domains. Secrets Manager is not used for SSL certificates with API Gateway. API Gateway always uses HTTPS by default for its execute-api endpoint, but a custom domain requires an explicit ACM certificate.",
+    "explanation": "API Gateway custom domain names require an SSL/TLS certificate from AWS Certificate Manager (ACM). The certificate is associated with the custom domain name configuration. Self-signed certificates are not accepted. Secrets Manager is not used for SSL certificates with API Gateway. API Gateway always uses HTTPS by default for its execute-api endpoint, but a custom domain requires an explicit ACM certificate.",
     "difficulty": "easy"
   },
   {
-    "stem": "A developer is troubleshooting an application where an IAM role assumed via STS AssumeRole is unable to perform actions that the role's policy should allow. The developer confirms the role's permissions policy is correct. What could be restricting the permissions? (Choose 2)",
+    "stem": "A developer is troubleshooting an application where an IAM role assumed via STS AssumeRole is unable to perform actions that the role's identity-based policy should allow. The developer confirms the role's permissions policy is correct and the AssumeRole call succeeds. What could be restricting the effective permissions? (Choose 2)",
     "options": [
-      "A permissions boundary is attached to the IAM role that limits the effective permissions.",
-      "The session policy passed in the AssumeRole API call is further scoping down the permissions.",
-      "The IAM role has not been used in over 90 days and has been automatically deactivated.",
-      "The role's trust policy allows AssumeRole but specifies an ExternalId condition that was not provided.",
-      "The role's permissions are cached and require a 15-minute propagation delay."
+      "A permissions boundary attached to the IAM role is limiting the effective permissions to a subset of the identity-based policy",
+      "The session policy passed in the AssumeRole API call is further scoping down the permissions beyond what the role allows",
+      "The IAM role has not been used in over 90 days and has been automatically deactivated by AWS",
+      "The role's trust policy allows AssumeRole but specifies an ExternalId condition that was not provided",
+      "IAM permission changes require a 15-minute propagation delay before they take effect"
     ],
-    "correctAnswers": [
-      0,
-      1
-    ],
+    "correctAnswers": [0, 1],
     "domain": 2,
     "task": "2.1",
     "type": "multiple",
-    "explanation": "A permissions boundary is an advanced IAM feature that sets the maximum permissions a role can have; the effective permissions are the intersection of the identity-based policy and the permissions boundary. Additionally, when calling AssumeRole, an optional session policy can be passed that further restricts (scopes down) the temporary credentials. Both of these can cause a role to have fewer effective permissions than its identity-based policy grants. IAM roles do not get automatically deactivated after inactivity. If the ExternalId condition is not met, the AssumeRole call itself would fail, not succeed with limited permissions. IAM permission changes propagate within seconds.",
+    "explanation": "A permissions boundary sets the maximum permissions a role can have; effective permissions are the intersection of the identity-based policy and the boundary. Session policies passed during AssumeRole further restrict temporary credentials. IAM roles do not get automatically deactivated. If ExternalId was missing, AssumeRole would fail entirely. IAM changes propagate within seconds.",
     "difficulty": "hard"
   },
   {
-    "stem": "A developer needs to encrypt data in an Amazon SQS queue. The messages contain personally identifiable information (PII) and must be encrypted at rest. Which approach provides server-side encryption for SQS messages?",
+    "stem": "A developer needs to encrypt messages in an Amazon SQS queue that contains personally identifiable information (PII). Which approach provides server-side encryption for SQS messages at rest?",
     "options": [
-      "Enable SSE-SQS or SSE-KMS encryption on the SQS queue.",
-      "Configure the SQS queue to use S3 server-side encryption for message storage.",
-      "Use HTTPS when sending messages to SQS; this encrypts messages at rest automatically.",
-      "Encrypt each message body manually using AES-256 before sending it to SQS."
+      "Enable SSE-SQS (SQS-managed encryption keys) or SSE-KMS on the SQS queue",
+      "Configure the SQS queue to use S3 server-side encryption for message storage",
+      "Use HTTPS when sending messages to SQS; this encrypts messages at rest automatically",
+      "Configure the SQS queue to require encrypted connections via a queue policy"
     ],
-    "correctAnswers": [
-      0
-    ],
+    "correctAnswers": [0],
     "domain": 2,
     "task": "2.2",
     "type": "single",
-    "explanation": "Amazon SQS supports server-side encryption (SSE) using either SQS-managed encryption keys (SSE-SQS) or AWS KMS keys (SSE-KMS). Enabling SSE on the queue encrypts message bodies at rest automatically. SQS does not use S3 encryption settings. HTTPS encrypts data in transit, not at rest. While client-side encryption is possible, it is not server-side encryption and adds complexity. The question asks for server-side encryption, which SSE-SQS or SSE-KMS provides.",
+    "explanation": "Amazon SQS supports server-side encryption using either SQS-managed keys (SSE-SQS) or AWS KMS keys (SSE-KMS). Enabling SSE on the queue encrypts message bodies at rest automatically. SQS does not use S3 encryption settings. HTTPS encrypts data in transit, not at rest. A queue policy requiring encrypted connections only enforces TLS in transit.",
     "difficulty": "easy"
   },
   {
-    "stem": "A developer is implementing a Lambda function that must access a secret stored in AWS Secrets Manager. The function is invoked thousands of times per minute. To optimize performance and reduce costs, what should the developer do?",
+    "stem": "A developer is implementing a Lambda function that must access a secret stored in AWS Secrets Manager. The function is invoked thousands of times per minute. To optimize performance and reduce API call costs, what should the developer do?",
     "options": [
-      "Retrieve the secret in the Lambda handler function on every invocation to ensure the latest value.",
-      "Cache the secret value in a global variable outside the handler function, using the Secrets Manager caching library with a configurable TTL.",
-      "Store the secret as a Lambda environment variable to avoid calling Secrets Manager entirely.",
-      "Use provisioned concurrency and embed the secret in the Lambda layer."
+      "Retrieve the secret in the Lambda handler function on every invocation to ensure the latest value is always used",
+      "Cache the secret value using the AWS Secrets Manager caching library with a configurable TTL, initializing the cache outside the handler function",
+      "Store the secret as a Lambda environment variable to avoid calling Secrets Manager entirely",
+      "Use Provisioned Concurrency and embed the secret in the Lambda Layer"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.3",
     "type": "single",
-    "explanation": "AWS provides a Secrets Manager caching library (available for Python, Java, .NET, Go, etc.) that caches the secret in memory with a configurable TTL. By initializing the cache outside the handler function, the cached value persists across warm invocations, significantly reducing API calls to Secrets Manager and improving performance. Retrieving on every invocation is wasteful and slow. Storing as an environment variable loses the benefits of centralized secret management and rotation. Embedding in a Lambda layer is not a proper secret management approach.",
+    "explanation": "AWS provides a Secrets Manager caching library that caches secrets in memory with a configurable TTL. Initializing the cache outside the handler persists it across warm invocations, reducing API calls. Retrieving on every invocation is wasteful. Environment variables lose centralized management and rotation capabilities. Embedding secrets in a Lambda Layer exposes them in the deployment package.",
     "difficulty": "medium"
   },
   {
     "stem": "A developer has a web application behind an Application Load Balancer (ALB) that must enforce end-to-end encryption from the client to the EC2 backend instances. Which steps must the developer take? (Choose 2)",
     "options": [
-      "Configure the ALB target group to use the HTTPS protocol for backend communication.",
-      "Install an SSL/TLS certificate on each EC2 instance to terminate the backend TLS connection.",
-      "Enable AWS CloudFront between the ALB and EC2 instances to add another encryption layer.",
-      "Configure the ALB security group to only allow port 443 inbound from the internet.",
-      "Use an AWS VPN connection between the ALB and EC2 instances."
+      "Configure the ALB target group to use the HTTPS protocol for backend communication",
+      "Install an SSL/TLS certificate on each EC2 instance to terminate the backend TLS connection",
+      "Enable AWS CloudFront between the ALB and EC2 instances to add another encryption layer",
+      "Configure the ALB security group to only allow port 443 inbound from the internet",
+      "Use an AWS VPN connection between the ALB and EC2 instances"
     ],
-    "correctAnswers": [
-      0,
-      1
-    ],
+    "correctAnswers": [0, 1],
     "domain": 2,
     "task": "2.2",
     "type": "multiple",
-    "explanation": "By default, an ALB terminates TLS and forwards traffic to backends over HTTP. For end-to-end encryption: (1) the ALB target group must be configured to use HTTPS so the ALB initiates a new TLS connection to the backend, and (2) each EC2 instance must have an SSL/TLS certificate installed to accept the HTTPS connection from the ALB. CloudFront sits in front of the ALB, not between ALB and EC2. Security group rules control port access but don't establish encryption. A VPN is unnecessary for same-VPC communication.",
+    "explanation": "By default, an ALB terminates TLS and forwards traffic to backends over HTTP. For end-to-end encryption: (1) the ALB target group must use HTTPS so the ALB initiates a new TLS connection to the backend, and (2) each EC2 instance must have an SSL/TLS certificate to accept HTTPS from the ALB. CloudFront sits in front of ALB, not between ALB and EC2. Security groups control port access but don't establish encryption.",
     "difficulty": "medium"
   },
   {
     "stem": "A developer is building an application that uses AWS KMS. The developer needs to understand KMS key policies. Which statement is TRUE about KMS key policies?",
     "options": [
-      "If no key policy is specified, KMS denies all access to the key, including from the root account.",
-      "KMS key policies are optional; IAM policies alone can control access to KMS keys.",
-      "Every KMS key must have exactly one key policy, and the key policy is the primary way to control access to the key.",
-      "KMS key policies can only grant access to IAM users, not IAM roles."
+      "If no key policy is specified, KMS denies all access to the key, including from the root account",
+      "KMS key policies are optional; IAM policies alone can control access to KMS keys without any key policy",
+      "Every KMS key must have exactly one key policy, and the key policy is the primary way to control access to the key",
+      "KMS key policies can only grant access to IAM users, not IAM roles or AWS services"
     ],
-    "correctAnswers": [
-      2
-    ],
+    "correctAnswers": [2],
     "domain": 2,
     "task": "2.2",
     "type": "single",
-    "explanation": "Every KMS key must have exactly one key policy. The key policy is the primary means of controlling access to the key. Unlike most AWS resources where IAM policies alone can grant access, KMS keys require the key policy to explicitly allow IAM policies to be used for access control (via the 'Enable IAM policies' statement). Without this, even an IAM policy with kms:* will not grant access. KMS does create a default key policy when none is specified. Key policies can grant access to both users and roles.",
+    "explanation": "Every KMS key must have exactly one key policy. The key policy is the primary access control mechanism. Unlike most AWS resources where IAM policies alone can grant access, KMS requires the key policy to explicitly enable IAM policies for access control. Without the 'Enable IAM policies' statement in the key policy, even an IAM policy with kms:* will not grant access. KMS creates a default key policy when none is specified. Key policies can grant access to users, roles, and services.",
     "difficulty": "hard"
   },
   {
-    "stem": "A company's application stores sensitive health records. A developer needs to implement a solution where different teams can encrypt and decrypt data using KMS, but no single team can decrypt data encrypted by another team. How should the developer design the KMS key architecture?",
+    "stem": "A company's application stores sensitive health records. A developer needs to implement a solution where different departments can encrypt and decrypt data using KMS, but no single department can decrypt data encrypted by another department. How should the developer design the KMS key architecture?",
     "options": [
-      "Use a single KMS key and control access through IAM policies with condition keys based on team membership.",
-      "Create separate KMS customer managed keys for each team, with key policies granting encrypt and decrypt permissions only to the respective team's IAM roles.",
-      "Use KMS key aliases to logically separate access; aliases enforce access control automatically.",
-      "Enable multi-region keys so each team's region-specific key is isolated from others."
+      "Use a single KMS key and control access through IAM policies with condition keys based on department tags",
+      "Create separate customer managed KMS keys for each department, with key policies granting permissions only to that department's IAM roles",
+      "Use KMS key aliases to logically separate access; aliases enforce access control automatically",
+      "Enable multi-region keys so each department's key is isolated in a different region"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.2",
     "type": "single",
-    "explanation": "The correct approach is to create separate customer managed KMS keys for each team. Each key's key policy grants encrypt and decrypt permissions exclusively to that team's IAM roles. This ensures cryptographic isolation: data encrypted with Team A's key can only be decrypted by Team A. A single key with IAM conditions could work in theory but is harder to manage and audit. Key aliases are just friendly names and do not enforce access control. Multi-region keys replicate the same key across regions; they do not provide team-level isolation.",
+    "explanation": "Creating separate customer managed keys for each department provides cryptographic isolation. Each key's policy grants permissions exclusively to that department's IAM roles. Data encrypted with Department A's key can only be decrypted by Department A. Key aliases are friendly names and do not enforce access control. Multi-region keys replicate the same key across regions, not departments.",
     "difficulty": "hard"
   },
   {
-    "stem": "A developer is building a serverless API using AWS Lambda and API Gateway. The developer wants to restrict which AWS accounts and VPCs can invoke the API. Which feature should the developer use?",
+    "stem": "A developer is building a serverless API and wants to restrict which AWS accounts and VPCs can invoke the API. Which API Gateway feature should the developer use?",
     "options": [
-      "API Gateway usage plans and API keys.",
-      "API Gateway resource policies.",
-      "AWS WAF rules attached to the API Gateway.",
-      "Lambda function concurrency limits."
+      "API Gateway usage plans and API keys",
+      "API Gateway resource policies",
+      "AWS WAF rules attached to the API Gateway",
+      "Lambda function concurrency limits"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.1",
     "type": "single",
-    "explanation": "API Gateway resource policies are JSON policy documents that control which AWS accounts, IP address ranges, or VPCs can invoke the API. This is the correct mechanism for restricting access at the network and account level. Usage plans and API keys are for throttling and metering, not access control. WAF rules filter traffic based on patterns (IP, geographic, SQL injection, etc.) but are not designed for AWS account-level or VPC-level access control. Lambda concurrency limits control scaling, not access.",
+    "explanation": "API Gateway resource policies are JSON documents that control which AWS accounts, IP ranges, or VPCs can invoke the API. Usage plans and API keys are for throttling and metering. WAF filters traffic by patterns (IP, geographic, injection) but is not designed for account-level or VPC-level access control. Lambda concurrency limits control scaling, not access.",
     "difficulty": "medium"
   },
   {
-    "stem": "A developer is using AWS Systems Manager Parameter Store and needs to choose between Standard and Advanced parameter tiers. The application requires parameters larger than 4 KB and needs parameter policies for automatic expiration notifications. Which tier should the developer choose?",
+    "stem": "A developer is using AWS Systems Manager Parameter Store and needs to choose between Standard and Advanced parameter tiers. The application requires parameter values larger than 4 KB and parameter policies for automatic expiration notifications. Which tier should the developer choose?",
     "options": [
-      "Standard tier, because it supports parameters up to 8 KB and includes parameter policies.",
-      "Advanced tier, because it supports parameters up to 8 KB and includes parameter policies.",
-      "Standard tier with KMS encryption, which automatically upgrades the size limit.",
-      "Either tier works; the features described are available in both."
+      "Standard tier, because it supports parameters up to 8 KB and includes parameter policies",
+      "Advanced tier, because it supports parameters up to 8 KB and includes parameter policies for expiration notifications",
+      "Standard tier with KMS encryption, which automatically upgrades the size limit to 8 KB",
+      "Either tier works; these features are available in both Standard and Advanced"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.3",
     "type": "single",
-    "explanation": "The Advanced parameter tier in AWS Systems Manager Parameter Store supports parameter values up to 8 KB (compared to 4 KB for Standard) and includes parameter policies that can trigger notifications before a parameter expires or send notifications if a parameter has not been updated within a specified period. Standard parameters are limited to 4 KB and do not support parameter policies. KMS encryption does not change the size limit. These features are exclusive to the Advanced tier.",
+    "explanation": "The Advanced parameter tier supports values up to 8 KB (vs 4 KB for Standard) and includes parameter policies that trigger notifications before expiration or when a parameter has not been updated within a specified period. Standard parameters are limited to 4 KB and do not support parameter policies. KMS encryption does not change the size limit.",
     "difficulty": "medium"
   },
   {
-    "stem": "A developer is configuring a Lambda authorizer for API Gateway. The authorizer must cache authorization responses to improve performance. What determines the cache key for a Lambda authorizer?",
+    "stem": "A developer is configuring a Lambda authorizer for API Gateway. Authorization responses are being cached, but the developer notices that a previously denied user can sometimes access the API after another user with a valid token makes a request. What is the MOST likely cause?",
     "options": [
-      "The source IP address of the caller.",
-      "The identity source specified in the authorizer configuration (e.g., the Authorization header or query string parameter).",
-      "The API Gateway stage name and method ARN.",
-      "The Lambda authorizer function's ARN."
+      "The Lambda authorizer's IAM execution role has insufficient permissions",
+      "The identity source for the authorizer is not configured, so all requests share the same cache entry regardless of token value",
+      "The API Gateway stage needs to be redeployed after changing the authorizer configuration",
+      "The Lambda authorizer function has a timeout that is too short"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.1",
     "type": "single",
-    "explanation": "When caching is enabled on a Lambda authorizer, API Gateway uses the identity source (such as the Authorization header value) as the cache key. If a subsequent request has the same identity source value within the TTL period, API Gateway returns the cached authorization policy without invoking the Lambda function again. The source IP, stage name, or Lambda ARN are not used as the cache key. The developer specifies the identity source when creating the authorizer configuration.",
+    "explanation": "The identity source determines the cache key for Lambda authorizer responses. If no identity source is configured (or it maps to a value that is the same for all requests), all requests share the same cached authorization response. When a valid user's Allow policy is cached, it is returned for all subsequent requests, including from denied users. The fix is to set the identity source to the Authorization header so each unique token has its own cache entry.",
     "difficulty": "hard"
   },
   {
-    "stem": "A developer needs to ensure that objects uploaded to an S3 bucket are always encrypted using SSE-KMS with a specific customer managed key. How should the developer enforce this requirement?",
+    "stem": "A developer needs to ensure that objects uploaded to an S3 bucket are always encrypted using SSE-KMS with a specific customer managed key. Uploads using any other encryption method or key must be rejected. How should the developer enforce this?",
     "options": [
-      "Enable default encryption on the S3 bucket with the specific KMS key; no bucket policy is needed.",
-      "Add a bucket policy with a Deny statement that rejects PutObject requests where the x-amz-server-side-encryption-aws-kms-key-id header does not match the required KMS key ARN.",
-      "Configure the KMS key to only allow encryption operations from the specific S3 bucket.",
-      "Enable S3 Object Lock on the bucket to enforce encryption requirements."
+      "Enable default encryption on the S3 bucket with the specific KMS key; this prevents uploads with different keys",
+      "Add a bucket policy with a Deny statement that rejects PutObject requests unless the x-amz-server-side-encryption header is aws:kms and the key ID matches the required KMS key ARN",
+      "Configure the KMS key to only allow encryption operations from the specific S3 bucket",
+      "Enable S3 Object Lock to enforce encryption requirements"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.2",
     "type": "single",
-    "explanation": "To enforce that uploads must use a specific KMS key, the developer should add a bucket policy with a Deny statement that rejects PutObject requests unless the x-amz-server-side-encryption header is aws:kms and the x-amz-server-side-encryption-aws-kms-key-id matches the required key ARN. Default encryption applies the specified encryption only when the client does not specify encryption in the request; it does not prevent uploads using a different key. Configuring the KMS key policy restricts who can use the key but does not enforce that uploads to S3 must use that specific key. Object Lock is for write-once-read-many (WORM) compliance, not encryption enforcement.",
+    "explanation": "To enforce a specific KMS key for all uploads, use a bucket policy with a Deny statement rejecting PutObject requests unless the encryption header specifies aws:kms with the correct key ARN. Default encryption only applies when the client does not specify encryption—it does not prevent uploads using a different key. KMS key policies restrict who can use the key but do not enforce that S3 uploads must use that key. Object Lock is for WORM compliance.",
     "difficulty": "hard"
   },
   {
-    "stem": "A developer's application running on ECS Fargate needs to retrieve credentials for an Amazon RDS database. The credentials are stored in AWS Secrets Manager. Which ECS configuration allows the container to securely inject the database credentials?",
+    "stem": "A developer's application running on ECS Fargate needs database credentials stored in AWS Secrets Manager to be injected into the container at launch time. Which ECS configuration should the developer use?",
     "options": [
-      "Define the secret ARN in the container definition's 'secrets' property, which injects the secret as an environment variable at launch.",
-      "Mount the secret as a file in the container using an EBS volume.",
-      "Use an ECS task placement constraint to co-locate the container with the Secrets Manager endpoint.",
-      "Configure the ECS service to use AWS App Mesh for secret distribution."
+      "Define the secret ARN in the container definition's 'secrets' property, which injects the secret value as an environment variable at launch",
+      "Mount the secret as a file in the container using an EBS volume",
+      "Use an ECS task placement constraint to co-locate the container with the Secrets Manager endpoint",
+      "Configure the ECS service to use AWS App Mesh for secret distribution"
     ],
-    "correctAnswers": [
-      0
-    ],
+    "correctAnswers": [0],
     "domain": 2,
     "task": "2.3",
     "type": "single",
-    "explanation": "ECS task definitions support a 'secrets' property in the container definition that references Secrets Manager secret ARNs (or SSM Parameter Store parameters). At container launch, ECS retrieves the secret value and injects it as an environment variable. The ECS task execution role must have secretsmanager:GetSecretValue permission. ECS Fargate does not support EBS volumes. Task placement constraints are for EC2 launch type instance selection. App Mesh is a service mesh for networking, not secret distribution.",
+    "explanation": "ECS task definitions support a 'secrets' property that references Secrets Manager secret ARNs. At container launch, ECS retrieves the secret and injects it as an environment variable. The ECS task execution role must have secretsmanager:GetSecretValue permission. Fargate does not support EBS volumes. Task placement constraints are for EC2 launch type. App Mesh is for networking, not secrets.",
     "difficulty": "medium"
   },
   {
-    "stem": "A developer is implementing token-based authentication for a REST API. The API Gateway is configured with a Cognito User Pool authorizer. When a user makes a request, which token should be included in the Authorization header?",
+    "stem": "A developer is implementing token-based authentication for a REST API. The API Gateway is configured with a Cognito User Pool authorizer. When no authorization scopes are configured on the API method, which token should be included in the Authorization header?",
     "options": [
-      "The Cognito refresh token.",
-      "The Cognito access token.",
-      "The Cognito ID token.",
-      "An AWS STS session token."
+      "The Cognito refresh token",
+      "The Cognito access token",
+      "The Cognito ID token",
+      "An AWS STS session token"
     ],
-    "correctAnswers": [
-      2
-    ],
+    "correctAnswers": [2],
     "domain": 2,
     "task": "2.1",
     "type": "single",
-    "explanation": "When API Gateway is configured with a Cognito User Pool authorizer, it expects the ID token in the Authorization header by default. The ID token is a JWT that contains claims about the authenticated user's identity (such as email, name, and custom attributes). The access token is used for API authorization in OAuth 2.0 flows and can also be used with Cognito authorizer, but the ID token is the standard choice for Cognito User Pool authorizers. The refresh token is used to obtain new ID and access tokens and should never be sent to API Gateway. STS session tokens are not part of Cognito's token flow.",
+    "explanation": "When no authorization scopes are configured on the API method, the Cognito User Pool authorizer validates the token as an ID token, which contains user identity claims (email, name, custom attributes). When scopes are configured, it expects an access token. The refresh token is used to obtain new tokens and should never be sent to API Gateway. STS session tokens are not part of Cognito's token flow.",
     "difficulty": "medium"
   },
   {
-    "stem": "A developer is using AWS CloudFormation to deploy infrastructure that includes secrets. The developer wants to reference a Secrets Manager secret in the CloudFormation template without exposing the secret value in the template. How should the developer do this?",
+    "stem": "A developer is using AWS CloudFormation to deploy infrastructure that includes database credentials. The developer wants to reference a Secrets Manager secret in the template without exposing the secret value in the template source code or change sets. How should the developer do this?",
     "options": [
-      "Hard-code the secret value in the CloudFormation template and use the NoEcho attribute on the output.",
-      "Use dynamic references in the format {{resolve:secretsmanager:secret-id:secret-string:json-key}} in the CloudFormation template.",
-      "Store the secret in a CloudFormation parameter with the Type set to AWS::SSM::Parameter::Value.",
-      "Export the secret as a CloudFormation stack output for cross-stack reference."
+      "Hard-code the secret value in the template and use the NoEcho attribute on the output",
+      "Use dynamic references in the format {{resolve:secretsmanager:secret-id:SecretString:json-key}} in the CloudFormation template",
+      "Store the secret in a CloudFormation parameter with the Type set to AWS::SSM::Parameter::Value",
+      "Export the secret as a CloudFormation stack output for cross-stack reference"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.3",
     "type": "single",
-    "explanation": "CloudFormation supports dynamic references that resolve Secrets Manager secrets at stack creation or update time using the syntax {{resolve:secretsmanager:secret-id:SecretString:json-key}}. The secret value is never stored in the template, change sets, or logs. Hard-coding secrets in templates is a security risk. SSM parameter type references are for Parameter Store, not Secrets Manager. Exporting secrets as stack outputs would expose them in the CloudFormation console and API.",
+    "explanation": "CloudFormation dynamic references resolve Secrets Manager secrets at stack creation/update time using the syntax {{resolve:secretsmanager:...}}. The secret value is never stored in the template, change sets, or logs. Hard-coding is a security risk. SSM parameter type references are for Parameter Store. Exporting secrets as stack outputs would expose them in the CloudFormation console and API.",
     "difficulty": "medium"
   },
   {
-    "stem": "A developer needs to grant a partner company's AWS account permission to assume a role in the developer's account. The developer wants to prevent the confused deputy problem. What should the developer include in the role's trust policy?",
+    "stem": "A developer needs to grant a partner company's AWS account permission to assume a role in the developer's account. The developer wants to prevent the confused deputy problem, where a malicious third party could trick the partner into making unauthorized requests. What should the developer include in the role's trust policy?",
     "options": [
-      "An IP address condition restricting access to the partner's office IP range.",
-      "An sts:ExternalId condition that requires the partner to provide a secret identifier when calling AssumeRole.",
-      "A condition that restricts the role to be assumed only during business hours using aws:CurrentTime.",
-      "An MFA condition requiring the partner to authenticate with a virtual MFA device."
+      "An IP address condition restricting access to the partner's office IP range",
+      "An sts:ExternalId condition requiring the partner to provide a shared secret identifier when calling AssumeRole",
+      "A condition restricting the role to be assumed only during business hours using aws:CurrentTime",
+      "An MFA condition requiring the partner to authenticate with a virtual MFA device"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [1],
     "domain": 2,
     "task": "2.1",
     "type": "single",
-    "explanation": "The confused deputy problem occurs when a trusted entity (like a partner) is tricked into misusing its access. The ExternalId is a secret identifier agreed upon between the developer and the partner. The trust policy includes a condition requiring the ExternalId when calling AssumeRole, ensuring that only the intended partner (who knows the ExternalId) can assume the role. IP restrictions do not prevent the confused deputy problem. Time-based conditions and MFA are useful security measures but do not specifically address the confused deputy problem.",
+    "explanation": "The confused deputy problem occurs when a trusted entity is tricked into misusing its access. ExternalId is a shared secret agreed upon between the account owner and the partner. The trust policy condition requires the ExternalId when calling AssumeRole, ensuring that only the intended partner (who knows the ExternalId) can assume the role. IP restrictions and time-based conditions do not specifically address the confused deputy problem.",
     "difficulty": "hard"
   },
   {
-    "stem": "A developer is using Amazon S3 to store objects and wants to ensure encryption in transit. Which mechanism does S3 use to provide encryption in transit?",
+    "stem": "A developer is retrieving SecureString parameters from AWS Systems Manager Parameter Store in an application running on EC2. The retrieval is failing with an access denied error. Which permissions must the EC2 instance's IAM role have? (Choose 2)",
     "options": [
-      "Server-side encryption with S3-managed keys (SSE-S3).",
-      "TLS/SSL encryption when using HTTPS endpoints.",
-      "Client-side encryption with AWS KMS.",
-      "S3 Transfer Acceleration with encryption enabled."
+      "ssm:GetParameter or ssm:GetParameters permission for the parameter resource",
+      "kms:Decrypt permission for the KMS key used to encrypt the SecureString parameter",
+      "ssm:PutParameter permission to acknowledge the read operation",
+      "kms:GenerateDataKey permission for the KMS key to derive a decryption key",
+      "secretsmanager:GetSecretValue permission for the parameter"
     ],
-    "correctAnswers": [
-      1
-    ],
+    "correctAnswers": [0, 1],
     "domain": 2,
-    "task": "2.2",
-    "type": "single",
-    "explanation": "Encryption in transit refers to protecting data as it moves between the client and the service. Amazon S3 provides encryption in transit through TLS/SSL when clients use the HTTPS endpoint (https://s3.amazonaws.com). SSE-S3 and client-side encryption with KMS are forms of encryption at rest (they protect stored data). S3 Transfer Acceleration improves transfer speeds but does not add its own encryption layer beyond the standard HTTPS/TLS.",
-    "difficulty": "easy"
+    "task": "2.3",
+    "type": "multiple",
+    "explanation": "SecureString parameters are encrypted with KMS. To retrieve and decrypt them, the IAM role needs ssm:GetParameter to read from Parameter Store and kms:Decrypt on the KMS key used for encryption. PutParameter is for writing. GenerateDataKey is used during encryption, not decryption. secretsmanager:GetSecretValue is for Secrets Manager, not Parameter Store.",
+    "difficulty": "medium"
   }
 ]

@@ -5,12 +5,16 @@ import { useState, useEffect, useCallback } from "react";
 interface TimerProps {
   startedAt: string;
   timeLimitSeconds: number;
+  totalPausedSeconds: number;
+  paused: boolean;
   onTimeUp: () => void;
 }
 
 export default function Timer({
   startedAt,
   timeLimitSeconds,
+  totalPausedSeconds,
+  paused,
   onTimeUp,
 }: TimerProps) {
   const [secondsLeft, setSecondsLeft] = useState(timeLimitSeconds);
@@ -19,11 +23,13 @@ export default function Timer({
     const start = new Date(startedAt).getTime();
     const now = Date.now();
     const elapsed = Math.floor((now - start) / 1000);
-    return Math.max(0, timeLimitSeconds - elapsed);
-  }, [startedAt, timeLimitSeconds]);
+    return Math.max(0, timeLimitSeconds - (elapsed - totalPausedSeconds));
+  }, [startedAt, timeLimitSeconds, totalPausedSeconds]);
 
   useEffect(() => {
     setSecondsLeft(calculateRemaining());
+
+    if (paused) return;
 
     const interval = setInterval(() => {
       const remaining = calculateRemaining();
@@ -35,7 +41,7 @@ export default function Timer({
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [calculateRemaining, onTimeUp]);
+  }, [calculateRemaining, onTimeUp, paused]);
 
   const hours = Math.floor(secondsLeft / 3600);
   const minutes = Math.floor((secondsLeft % 3600) / 60);
@@ -46,11 +52,16 @@ export default function Timer({
   return (
     <div
       className={`font-mono text-lg font-bold tabular-nums ${
-        isLow ? "text-red-500 animate-pulse" : "text-gray-700"
+        paused
+          ? "text-yellow-600"
+          : isLow
+            ? "text-red-500 animate-pulse"
+            : "text-gray-700"
       }`}
     >
       {hours > 0 && `${hours}:`}
       {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
+      {paused && <span className="ml-2 text-sm font-medium">PAUSED</span>}
     </div>
   );
 }

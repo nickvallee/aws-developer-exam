@@ -52,6 +52,8 @@ export default function ReviewPage() {
           <Timer
             startedAt={state.startedAt}
             timeLimitSeconds={state.timeLimitSeconds}
+            totalPausedSeconds={state.totalPausedSeconds}
+            paused={state.paused}
             onTimeUp={handleTimeUp}
           />
         </div>

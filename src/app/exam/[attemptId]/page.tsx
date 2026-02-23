@@ -18,6 +18,8 @@ export default function ExamPage() {
     state,
     setAnswer,
     toggleFlag,
+    pauseExam,
+    resumeExam,
     submitExam,
     goToQuestion,
     nextQuestion,
@@ -69,11 +71,25 @@ export default function ExamPage() {
               &middot; {answeredCount} answered
             </p>
           </div>
-          <Timer
-            startedAt={state.startedAt}
-            timeLimitSeconds={state.timeLimitSeconds}
-            onTimeUp={handleTimeUp}
-          />
+          <div className="flex items-center gap-3">
+            <Timer
+              startedAt={state.startedAt}
+              timeLimitSeconds={state.timeLimitSeconds}
+              totalPausedSeconds={state.totalPausedSeconds}
+              paused={state.paused}
+              onTimeUp={handleTimeUp}
+            />
+            <button
+              onClick={state.paused ? resumeExam : pauseExam}
+              className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${
+                state.paused
+                  ? "bg-green-600 text-white hover:bg-green-700"
+                  : "bg-yellow-100 text-yellow-700 hover:bg-yellow-200"
+              }`}
+            >
+              {state.paused ? "Resume" : "Pause"}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -123,6 +139,27 @@ export default function ExamPage() {
           </div>
         </div>
       </div>
+
+      {/* Paused overlay */}
+      {state.paused && (
+        <div className="fixed inset-0 bg-gray-900/80 flex items-center justify-center z-40">
+          <div className="bg-white rounded-xl p-8 max-w-sm mx-4 shadow-xl text-center">
+            <div className="text-4xl mb-4">&#9208;</div>
+            <h2 className="text-xl font-bold text-gray-900 mb-2">
+              Exam Paused
+            </h2>
+            <p className="text-gray-600 mb-6">
+              The timer has been stopped. Questions are hidden while paused.
+            </p>
+            <button
+              onClick={resumeExam}
+              className="w-full px-4 py-3 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition-colors"
+            >
+              Resume Exam
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Submit confirmation modal */}
       {showConfirm && (
